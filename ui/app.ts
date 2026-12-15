@@ -157,7 +157,7 @@ worker.onmessage = async ({ data: m }) => {
     notify("已导入 " + m.pack + " 张谱面");
     return;
   }
-  if (m.compiled) {
+  if (m.compiled != null) {
     const msg = $("#calc footer .muted");
     if (msg && !cancelled)
       msg.textContent = "准备谱面 " + m.compiled + " / " + m.total;
@@ -368,7 +368,7 @@ function calculator() {
         ? "仅首曲提前结算"
         : type === "versus" && control
           ? !vs
-            ? "按通常得分控分 · 用火及 AUTO 待实测"
+            ? "通常分换算、用火及 AUTO 待实测"
             : "按所选名次计算"
           : vs && control
             ? "团队活动的自由演出规则待核实"
@@ -401,9 +401,12 @@ function calculator() {
  ${pt ? (live === "challenge" ? choice("cp", "消耗 CP", q.cp, { 200: 200, 400: 400, 800: 800 }) : choice("boost", medley ? "每曲火数" : "火数", q.boost, { 0: "0 火", 1: "1 火", 2: "2 火", 3: "3 火" })) : ""}
  ${automatic ? autoFields(vs) : control ? choice("fire", "火数策略", q.fire || "plan", { plan: "自动规划", finish: "仅收尾阶段" }) + (vs ? "" : check("autoFire", "允许 AUTO 收尾用火", q.autoFire)) : ""}
  ${live === "multi" && !power && !unsupported ? num("room", "队友平均综合力", q.room, 1) + choice("encore", "安可来源", q.encore, { self: "自己", other1: "队友 1", other2: "队友 2", other3: "队友 3", other4: "队友 4" }) + `<div class="all room">${[1, 2, 3, 4].map((n) => `<div class="line">${picker("skill" + n, "队友 " + n, d.skills[q["skill" + n]] || "选择技能")}${num("sl" + n, "技能等级", q["sl" + n] || 1, 1, 5)}${check("cond" + n, "满足条件", q["cond" + n])}</div>`).join("")}</div>` : ""}
+ ${control ? controlArea() + choice("greatBudget", "全连容错 · 仅手动", q.greatBudget || 0, {0:"按 PERFECT 率估算",1:"AP ～ 1 GREAT",3:"AP ～ 3 GREAT",5:"AP ～ 5 GREAT",10:"AP ～ 10 GREAT",20:"AP ～ 20 GREAT",30:"AP ～ 30 GREAT"}) : ""}
+ ${automatic ? check("skipChords", "排除技能双押谱面", q.skipChords) : ""}
+ ${control ? check("maxLevelOnly", "仅用满级主队", q.maxLevelOnly !== false) : ""}
  </div>
  <details id="advanced" ${advanced ? "open" : ""}><summary>${icon(SlidersHorizontal)}高级设置 ${icon(ChevronDown, 14)} <span>${esc(q.limit)} 秒</span></summary>
- <div class="grid">${automatic ? autoAdvanced(vs) : ""}${num("limit", "搜索时限（秒）", q.limit, 1, 3600)}${power ? "" : num("rate", "PERFECT（%）", q.rate, 0, 100, 0.01)}${choice("area", "区域道具", q.area || "owned", { owned: "已拥有 · 自动优化", none: "不使用" })}${field("额外排除主队卡牌", input("exclude", q.exclude || "", "text", 'placeholder="卡牌 ID，以逗号分隔"'))}</div></details></fieldset>
+ <div class="grid">${automatic ? autoAdvanced(vs) : ""}${num("limit", "搜索时限（秒）", q.limit, 1, 3600)}${power || (control && +q.greatBudget) ? "" : num("rate", "PERFECT（%）", q.rate, 0, 100, 0.01)}${control ? "" : choice("area", "区域道具", q.area || "owned", { owned: "已拥有 · 自动优化", none: "不使用" })}${field("额外排除主队卡牌", input("exclude", q.exclude || "", "text", 'placeholder="卡牌 ID，以逗号分隔"'))}</div></details></fieldset>
  <footer><span class="muted">${esc(working || label || (view ? `可选 ${view.cards.filter((c) => !c.isExcluded).length} 张卡牌` : "未选择档案"))}</span>${working ? btn("cancel", cancelled ? "取消中…" : "取消计算", Square, "", cancelled ? "disabled" : "") : active ? `<button class="primary" ${unsupported || need || busy ? "disabled" : ""}>${icon(Play, 15)}开始计算</button>` : btn("import", "导入档案", FileUp, "primary")}</footer></form>
  ${errorText ? `<p role="alert">${esc(errorText)}</p>` : ""}
  <section class="results"><header><h2>${control ? "控分路线" : "配队结果"}</h2>${last ? `<small>${esc(time(last.when))}</small>` : ""}</header>
@@ -446,6 +449,10 @@ function makeRequest() {
   if (control)
     Object.assign(r, {
       currentPt: q.current,
+      maxLevelOnly: q.maxLevelOnly !== false,
+      greatBudget: +q.greatBudget || 0,
+      fixedItems: q.controlArea && !["owned", "none"].includes(q.controlArea)
+        ? q.controlArea.split(",").map(Number) : undefined,
       targetPt: q.target,
       finishOnly: q.selection !== "auto" && q.fire === "finish",
       autoRemaining: vs ? 0 : q.auto,
@@ -529,11 +536,22 @@ function resultBox(rec: any) {
   const items = (s: any) =>
     `<div class="items">区域道具　${s.areaItemIds?.map((id) => esc(d.items[id]?.name || "#" + id) + (rec.levels[id] ? " Lv." + rec.levels[id] : "")).join("　") || "无"}</div>`;
   const scoreRange = (s: any) => `${fmt(s.minScore)} – ${s.maxScore == null ? "不限" : fmt(s.maxScore)}`;
+  const forecast = (s: any) => {
+    const v = s.regular || s;
+    if (v.modelScore == null || s.playMode !== "manual") return "";
+    const low = v.greatFloor ?? v.modelScore;
+    const range = v.greatFloor == null ? fmt(v.modelScore) : fmt(low) + " – " + fmt(v.modelScore);
+    return `<p>${s.regular ? "通常得分（估算）" : "得分"}${v.greatFloor == null ? "预测" : s.regular ? "换算范围（全连 0～" : "模型保守范围（全连 0～" + rec.request.greatBudget + " GREAT）"} ${range}　距下限 ${fmt(low - v.minScore)}${v.maxScore == null ? "" : "　距上限 " + fmt(v.maxScore - v.modelScore)}</p>`;
+  };
   const stageScore = (s: any) => s.regular
-    ? `<p><strong>通常得分（估算） ${scoreRange(s.regular)}</strong>　普通综合力 ${fmt(s.regular.power)}</p><p>活动分数 ${scoreRange(s)}　竞演综合力 ${fmt(s.totalPower)}</p>`
+    ? `<p><strong>通常得分目标（估算） ${scoreRange(s.regular)}</strong>　普通综合力 ${fmt(s.regular.power)}</p><p>活动分数 ${scoreRange(s)}　竞演综合力 ${fmt(s.totalPower)}</p>`
     : `<p>得分区间 ${scoreRange(s)}　综合力 ${fmt(s.totalPower)}</p>`;
+  const growing = segments.some((s) => s.cardIds.some((id) => {
+    const c = cards[id], m = d.cards[id];
+    return m && c && c.level < m.max + (c.isTrained ? m.extra : 0);
+  }));
   const end = segments.at(-1)?.endPt ?? query.current;
-  return `<article><header><strong data-decision="${esc(r.decision)}">${esc(r.coverage && r.decision === "candidate" ? "已找到可行路线 · 未证明最优" : decisions[r.decision])}${r.reason === "timed_out" ? " · 超时" : r.reason === "cancelled" ? " · 已取消" : ""}</strong><small title="按给定条件计算，国服实机结算尚未校准">模型结果 · 实服待验证</small></header>${coverageText(r)}
+  return `<article><header><strong data-decision="${esc(r.decision)}">${esc(r.coverage && r.decision === "candidate" ? "已找到可行路线 · 未证明最优" : decisions[r.decision])}${r.reason === "timed_out" ? " · 超时" : r.reason === "cancelled" ? " · 已取消" : ""}</strong><small title="按给定条件计算，国服实机结算尚未校准">模型结果 · 实服待验证</small></header>${coverageText(r)}${rec.request.greatBudget ? "<small>全连模型仅覆盖 PERFECT / GREAT，排除连续判定依赖技能。断连后请重新规划。</small>" : ""}
  ${
    best
      ? `<div class="metrics">${best.totalPower != null ? metric("综合力", fmt(best.totalPower)) : ""}${best.averageScore != null || best.totalAverageScore != null ? metric(best.teams ? "三曲总期望分" : "演出期望分", fmt(best.totalAverageScore ?? best.averageScore)) : ""}${best.settlement ? metric("活动 Pt", fmt(best.settlement.eventPoint)) : ""}${best.pointBonusRate ? metric("活动加成", fmt(best.pointBonusRate * 100) + "%") : ""}</div>
@@ -543,9 +561,10 @@ function resultBox(rec: any) {
  ${
    ctrl
      ? `<div class="metrics">${metric("累计 Pt", fmt(end))}${metric("剩余差值", fmt(query.target - end))}${metric("总局数", fmt(r.plays))}${metric("总火耗", fmt(r.fireUsed))}${metric("AUTO", fmt(r.autoUsed))}${rec.durationMs ? metric("预计演出", duration(rec.durationMs)) : ""}${metric("换队", fmt(r.changes))}</div>
- ${segments.map((s, i) => `<div class="segment"><header><strong>${i + 1} · ${esc(s.name || d.songs[s.songId || rec.request.song?.songId]?.name)}　${esc((s.difficulty || rec.request.song?.difficulty || "").toUpperCase())} Lv.${s.level || "—"}</strong><span>${s.phase === "route" ? "" : s.phase === "finish" ? "收尾" : "逼近"}　${s.playMode === "manual" ? "手动" : "AUTO"} · ${s.boost} 火</span></header><div class="yield">+${fmt(s.ptPerPlay)} Pt × ${s.plays} 局　→　累计 ${fmt(s.endPt)} Pt</div>${stageScore(s)}${team(s)}${items(s)}</div>`).join("")}${record && !profiles.some((p) => p.id === record.profile) ? "" : `<div class="line replan">${num("actual", "实际累计 Pt", query.current)}${rec.request.liveType === "versus" ? "" : num("leftAuto", "当前剩余 AUTO", query.auto, 0, 100)}${r.coverage ? optional("leftFire", "当前剩余火数", query.fireLimit, 99999999) : ""}${btn("replan", "重新规划", RotateCcw, "", working ? "disabled" : "")}</div>`}`
+ ${segments.map((s, i) => `<div class="segment"><header><strong>${i + 1} · ${esc(s.name || d.songs[s.songId || rec.request.song?.songId]?.name)}　${esc((s.difficulty || rec.request.song?.difficulty || "").toUpperCase())} Lv.${s.level || "—"}</strong><span>${s.phase === "route" ? "" : s.phase === "finish" ? "收尾" : "逼近"}　${s.playMode === "manual" ? "手动" : "AUTO"} · ${s.boost} 火</span></header><div class="yield">+${fmt(s.ptPerPlay)} Pt × ${s.plays} 局　→　累计 ${fmt(s.endPt)} Pt</div>${stageScore(s)}${forecast(s)}${s.skillChord && s.playMode === "manual" ? "<small>技能双押可能改变出分，实机触发顺序未核实。</small>" : ""}${team(s)}${i && String(s.areaItemIds) === String(segments[i-1].areaItemIds) ? `<div class="items">区域道具沿用上一阶段</div>` : items(s)}${!record && s.areaItemIds?.length && !rec.request.fixedItems ? btn("lockItems:" + i, "固定这套道具", null) : ""}</div>`).join("")}${record && !profiles.some((p) => p.id === record.profile) ? "" : `<div class="line replan">${num("actual", "实际累计 Pt", query.current)}${rec.request.liveType === "versus" ? "" : num("leftAuto", "当前剩余 AUTO", query.auto, 0, 100)}${r.coverage ? optional("leftFire", "当前剩余火数", query.fireLimit, 99999999) : ""}${btn("replan", "重新规划", RotateCcw, "", working ? "disabled" : "")}</div>`}`
      : ""
  }
+ ${growing ? "<p>主队含未满级卡牌。升级后请更新卡牌等级，按实际累计 Pt 重新规划。</p>" : ""}
  ${r.reason && !["timed_out", "cancelled"].includes(r.reason) ? `<p>${esc(({ partial_cache: "仅覆盖已有缓存", bounded_search: "搜索未穷尽", memory_exhausted: "内存预算已用完" } as Bag)[r.reason] || r.reason)}</p>` : ""}</article>`;
 }
 function library() {
@@ -801,7 +820,7 @@ async function run() {
         : null,
       request: req,
       raw: view.raw,
-      noArea: q.area === "none",
+      noArea: (query.mode === "control" ? query.controlArea || query.area : query.area) === "none",
       exclude,
     });
     if (cancelled) return;
@@ -1041,6 +1060,14 @@ async function change(task: () => Promise<any>) {
 }
 async function click(key: string) {
   const [op, id, index] = key.split(":");
+  if (op === "lockItems" && last && !working) {
+    q.controlArea = last.result.segments[+id].areaItemIds.join(",");
+    remember();
+    last = null;
+    render(true);
+    notify("已固定道具，请重新计算");
+    return;
+  }
   if (op === "page") {
     if (!d) return;
     page = +id;
@@ -1547,6 +1574,17 @@ async function startBatch(kind: string) {
   }
   await stats();
 }
+function controlArea() {
+  const options: Bag = { owned: "自动优化 · 可换道具", none: "不使用" };
+  for (const { selectedAreaItemIds: ids } of view?.loadouts || []) {
+    if (!ids.length) continue;
+    const names = ids.map(id => d.items[id]?.name || "#" + id);
+    options[ids.join(",")] = "固定 · " + [names[0], ...names.slice(Math.max(1, names.length - 3))].join(" / ");
+  }
+  const value = q.controlArea || q.area || "owned";
+  if (!Object.hasOwn(options, value)) options[value] = "请重选道具组合";
+  return choice("controlArea", "区域道具", value, options, "wide");
+}
 function autoFields(vs: boolean) {
   return (
     choice("scope", "歌曲范围", q.scope || "all", {
@@ -1603,7 +1641,7 @@ function autoAdvanced(vs: boolean) {
 function coverageText(r: any) {
   const c = r.coverage;
   if (!c) return "";
-  return `<p>符合 ${c.eligible} 张　已缓存 ${c.cached} 张　已搜索 ${c.visited} 张${c.cached < c.eligible ? " · 缓存不完整" : ""}${r.minPlaysProven ? " · 已证明最少局数" : ""}</p>`;
+  return `<p>符合 ${c.eligible} 张　已缓存 ${c.cached} 张　已搜索 ${c.visited} 张${c.skippedChords ? " · 已排除技能双押 " + c.skippedChords + " 张" : ""}${c.cached < c.eligible ? " · 缓存不完整" : ""}${r.minPlaysProven ? " · 已证明最少局数" : ""}</p>`;
 }
 function duration(ms: number) {
   return (

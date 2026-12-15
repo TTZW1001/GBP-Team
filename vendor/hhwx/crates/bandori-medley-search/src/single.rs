@@ -30,6 +30,8 @@ pub enum SingleTargetV1 {
 pub struct SingleSearchInputV1 {
     pub schema_version: String,
     pub scoring_rules_version: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub great_budget: Option<u32>,
     pub perfect_rate: ExactProbabilityV1,
     pub cards: Vec<SearchCardV1>,
     pub area_items: Vec<SearchAreaItemV1>,
@@ -62,6 +64,11 @@ impl SingleSearchInputV1 {
                 "schemaVersion",
                 "unsupported single-song input or scoring version",
             ));
+        }
+        if self.great_budget.is_some()
+            && (self.perfect_rate.numerator != 1 || self.perfect_rate.decimal_scale != 0)
+        {
+            return Err(invalid("greatBudget", "requires AP baseline"));
         }
         if !crate::validation::validate_probability(self.perfect_rate) {
             return Err(invalid(
@@ -766,6 +773,7 @@ mod tests {
         SingleSearchInputV1 {
             schema_version: SINGLE_INPUT_VERSION.into(),
             scoring_rules_version: SINGLE_RULES_VERSION.into(),
+            great_budget: None,
             perfect_rate: ExactProbabilityV1 {
                 numerator: 73,
                 decimal_scale: 2,

@@ -378,6 +378,86 @@ impl<'input> PreparedSong<'input> {
     }
 
     /// A uniform skill has one activation schedule and one integer score for all orders.
+    // GBP-Team: bound all placements of up to N GREATs in a full combo.
+    // Split at skill, chord and combo boundaries. The normalizer puts the
+    // trigger first. At equal times also allow the bonus to be absent.
+    pub(crate) fn great_floor(
+        &self,
+        skill: ResolvedScoreSkillV1,
+        power: f64,
+        ap: u64,
+        budget: u32,
+    ) -> Option<u64> {
+        if self.perfect_rate != 1.0 || skill.is_rate_up_with_perfect
+            || matches!(skill.behavior, SkillBehaviorV1::ContinuedPerfect { .. })
+        {
+            return None;
+        }
+        // Use exactly the AP path's floating point operations before flooring.
+        let perfect = skill_multiplier(skill, 1, 1., PERFECT_RATE);
+        let great = skill_multiplier(skill, 1, 0., GREAT_RATE);
+        let notes = &self.song.notes;
+        let mut edges = Vec::with_capacity(18);
+        let mut start = self.trigger_times[0];
+        for (slot, trigger) in self.trigger_times.iter().copied().enumerate() {
+            if self.medley_windows {
+                start = trigger;
+            } else if slot != 0 {
+                start = trigger.max(start + skill.duration_seconds + crate::single_score::SKILL_WAIT_SECONDS);
+            }
+            let index = self.window_starts[slot];
+            if index > 1 && notes[index - 2].time_seconds == trigger {
+                return None;
+            }
+            let first = index.max(notes.partition_point(|n| n.time_seconds < start));
+            let end = notes.partition_point(|n| n.time_seconds <= start + skill.duration_seconds);
+            if first >= end {
+                continue;
+            }
+            let certain = first.max(notes.partition_point(|n| n.time_seconds <= trigger));
+            edges.extend([(first, 1i64, 0i64), (certain, 0, 1), (end, -1, -1)]);
+        }
+        edges.sort_unstable();
+        let mut edges = edges.into_iter().peekable();
+        let (mut active, mut certain) = (0, 0);
+        let mut losses = Vec::with_capacity(self.combo_groups.len() + 18);
+        let mut low = i128::from(ap);
+        for group in &self.combo_groups {
+            let base = power * self.coefficient * group.rate;
+            let p = (base * PERFECT_RATE * group.fever).floor();
+            let g = (base * GREAT_RATE * group.fever).floor();
+            let dp = (p * perfect).floor() as i64 - p as i64;
+            let dg = (g * great).floor() as i64 - g as i64;
+            let mut i = group.start;
+            while i < group.end {
+                while let Some((_, a, c)) = edges.next_if(|e| e.0 == i) {
+                    active += a;
+                    certain += c;
+                }
+                let end = edges.peek().map_or(group.end, |e| group.end.min(e.0));
+                // Overlapping medley windows add separate rounded deltas.
+                // For a GREAT a skill can penalize instead of helping.
+                let count = (end - i) as i128;
+                low -= i128::from((active - certain) * dp) * count;
+                let worst_g = g as i64 + (certain * dg).min(active * dg);
+                let loss = p as i64 + certain * dp - worst_g;
+                losses.push((loss, count));
+                i = end;
+            }
+        }
+        losses.sort_unstable_by(|a, b| b.0.cmp(&a.0));
+        let mut left = i128::from(budget);
+        for (loss, count) in losses {
+            let take = left.min(count);
+            low -= take * i128::from(loss.max(0));
+            left -= take;
+            if left == 0 {
+                break;
+            }
+        }
+        u64::try_from(low.max(0)).ok()
+    }
+
     pub(crate) fn uniform_manual_score(
         &self,
         skill: ResolvedScoreSkillV1,

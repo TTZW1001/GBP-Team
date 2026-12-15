@@ -1,7 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildSync } from "esbuild";
-import { chartsOf, filterCharts, checkChart } from "../ui/catalogue.mjs";
+import { skillChord, chartsOf, filterCharts, checkChart } from "../ui/catalogue.mjs";
+test("skill chord detection covers either note order and ignores ordinary chords", () => {
+  const a = { timeSeconds: 1 }, b = { ...a, isSkillTrigger: true };
+  assert.ok(skillChord([a,b]) && skillChord([b,a]));
+  assert.equal(skillChord([a,a,{ ...b, timeSeconds: 1.01 }]), false);
+  assert.equal(skillChord([a, { ...b, timeSeconds: 1.0000001 }]), false);
+});
 const code = buildSync({
   entryPoints: ["ui/resources.ts"],
   bundle: true,

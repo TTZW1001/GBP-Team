@@ -1,3 +1,7 @@
+export function skillChord(notes) {
+  return notes.some((n, i) => n.isSkillTrigger &&
+    [notes[i-1], notes[i+1]].some(m => m && m.timeSeconds === n.timeSeconds));
+}
 export const difficulties = ["easy", "normal", "hard", "expert", "special"];
 export function chartsOf(songs, now = Date.now()) {
   const rows = [];

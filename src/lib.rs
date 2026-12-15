@@ -68,9 +68,14 @@ pub fn run_with_cancel(
         }
         Mode::Control => {
             let input = decode_score_control_input(&job.input.to_string())?;
-            Ok(serde_json::to_value(search_score_control(
-                &input, &mut poll,
-            ))?)
+            let mut result = serde_json::to_value(search_score_control(&input, &mut poll))?;
+            if !job.input["single"]["greatBudget"].is_null()
+                && matches!(result["status"].as_str(), Some("impossible" | "noEligibleTeam"))
+            {
+                result["status"] = "incomplete".into();
+                result.as_object_mut().unwrap().remove("proof");
+            }
+            Ok(result)
         }
         Mode::Medley => {
             let input: MedleySearchInputV1 = serde_json::from_value(job.input)?;

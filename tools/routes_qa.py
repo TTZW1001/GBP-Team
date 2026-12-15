@@ -57,6 +57,7 @@ def exercise(p,act,name,event,capture,proc,again,real,root):
     act('mode:control');event(330);pick('selection','auto')
     setnum('current',10000);setnum('target',12500 if real else 10252)
     if not real:
+        name('maxLevelOnly').uncheck()
         pick('scope','cached');setnum('high',26)
         x=solve('small');assert x['stages']
         p.wait_for_timeout(2000);capture('auto-route')

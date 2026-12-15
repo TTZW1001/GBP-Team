@@ -17,7 +17,7 @@ def verify_icon(binary,name):
 verify_icon(content['GBP-Team.exe'],'GBP-Team.exe')
 for path in ['README.md','LICENSE','NOTICE.md','vendor/hhwx/LICENSE','vendor/hhwx/NOTICE.md','vendor/hhwx/NOTICE.zh-CN.md','docs/acceptance.md']:
     content[path]=(root/path).read_bytes()
-for path in ['CHANGELOG.md','docs/windows.md','docs/profile-update.md','docs/research/account-sync.md','docs/manual-check.md']:
+for path in ['CHANGELOG.md','docs/windows.md','docs/profile-update.md','docs/research/account-sync.md','docs/manual-check.md','docs/control-audit.md']:
     content[path]=(root/path).read_bytes()
 notices=[]
 for package in ['@noble/hashes','fast-deep-equal','lucide']:

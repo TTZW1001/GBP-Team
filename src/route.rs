@@ -297,7 +297,7 @@ fn stage(a: &Action, n: u64, end: u64, song: &MedleySongV1) -> Value {
     };
     json!({"songId":song.song_id,"difficulty":song.difficulty,"level":song.play_level,"durationMs":a.ms,
  "phase":"route","memberInstanceIds":t.member_instance_ids,"configurationIndex":t.configuration_index,
- "totalPower":t.total_power,"pointBonusRate":t.point_bonus_rate,"modelScore":model,"minScore":min,"maxScore":max,
+ "greatFloor":if a.auto { None } else { t.great_floor }, "totalPower":t.total_power,"pointBonusRate":t.point_bonus_rate,"modelScore":model,"minScore":min,"maxScore":max,
  "playMode":if a.auto{"auto"}else{"manual"},"boost":a.fire,"plays":n,"ptPerPlay":a.pt,"endPt":end,
  "supportInstanceIds":t.support_instance_ids,"supportPower":t.support_power})
 }
@@ -328,7 +328,8 @@ pub fn plan(
         });
     }
     req.rows.sort_by_key(|r| r.ms);
-    let full = req.rows.len() == req.eligible;
+    // A conservative filter may discard viable teams and sequence skills.
+    let full = req.rows.len() == req.eligible && req.control["single"]["greatBudget"].is_null();
     let gap = target - current;
     let mut p = Planner {
         gap,
@@ -544,7 +545,7 @@ pub fn plan(
         json!({"decision":decision,"status":status,"segments":segments,"plays":c.plays,"estimatedMs":c.ms,"fireUsed":c.fire,
  "changes":c.changes,"autoUsed":c.auto,"endPt":end,"minPlaysProven":full&&(c.plays==plays_bound||searched&&all_tiers&&c.plays>0&&matches!(p.goal,Goal::Plays)),
  "coverage":{"eligible":req.eligible,"cached":req.rows.len(),"visited":visited,"exhausted":complete,"tiers":tiers.len()},
- "reason":if proof{None}else if cancel(){Some("cancelled")}else if expired(){Some("timed_out")}else if !full{Some("partial_cache")}else{Some("bounded_search")}}),
+ "reason":if proof{None}else if cancel(){Some("cancelled")}else if expired(){Some("timed_out")}else if req.rows.len() != req.eligible{Some("partial_cache")}else{Some("bounded_search")}}),
     )
 }
 #[cfg(test)]
@@ -570,6 +571,54 @@ mod tests {
         }
     }
     #[test]
+    fn cross_chart_constraints_survive_replacing_the_song() {
+        let mut control = serde_json::from_str::<Value>(include_str!("../examples/control.job.json"))
+            .unwrap()["input"].clone();
+        control["single"]["greatBudget"] = json!(1);
+        control["single"]["pointBonusRates"] = json!([0,0,0,0,0,0,0]);
+        control["single"]["eventRule"] = json!({"kind":"normal","base":100,"divisor":9750,"formula":2});
+        for i in 5..7 {
+            control["single"]["cards"][i]["isExcluded"] = json!(true);
+        }
+        let a: MedleySongV1 = serde_json::from_value(control["single"]["song"].clone()).unwrap();
+        let mut b = a.clone();
+        b.song_id = 2;
+        b.play_level = 5;
+        let mut engine = decode_score_control_input(&control.to_string()).unwrap();
+        let mut pts = |chart| engine.chart_bins(chart, false, 100, || false).unwrap().0[0].points;
+        let (x, y) = (pts(&a), pts(&b));
+        assert_ne!(x, y);
+        let charts = Charts::from([("a".into(), Arc::new(a)), ("b".into(), Arc::new(b))]);
+        control["finishOnly"] = json!(false);
+        for (gap, fire, boost, plays, used) in [
+            (x+y,0,1,2,0), (5*x+y,1,1,2,1), (5*x+y,0,1,6,0), (5*x+y,1,0,6,0), (1,0,0,0,0)
+        ] {
+            control["targetPt"] = json!(10000 + gap);
+            let request = serde_json::from_value(json!({"control":control,"rows":[
+                {"key":"a","ms":100,"manual":true,"auto":false},
+                {"key":"b","ms":150,"manual":true,"auto":false}],
+                "eligible":2,"timeoutMs":3000,"fireLimit":fire,"maxBoost":boost,"goal":"plays"})).unwrap();
+            let r = plan(request, &charts, &||false).unwrap();
+            let ok = plays > 0;
+            assert_eq!(r["decision"], if ok {"candidate"} else {"undetermined"}, "{r}");
+            if !ok {continue}
+            assert_eq!(r["endPt"],10000+gap);
+            assert_eq!(r["changes"],0);
+            assert_eq!(r["plays"],plays);
+            assert_eq!(r["fireUsed"],used);
+            let legs = r["segments"].as_array().unwrap();
+            assert_eq!(legs.len(),2);
+            assert_ne!(legs[0]["songId"],legs[1]["songId"]);
+            for s in legs {
+                assert!(s["boost"].as_u64().unwrap() <= boost);
+                assert_eq!(s["configurationIndex"],0);
+                assert!(s["memberInstanceIds"].as_array().unwrap().iter().all(|v|v.as_u64().unwrap()<5));
+                assert!(s["greatFloor"].as_u64().unwrap() >= s["minScore"].as_u64().unwrap());
+            }
+        }
+    }
+
+    #[test]
     fn joint_integer_search() {
         for (goal, fire, auto, want) in [
             (Goal::Plays, 1, 1, (2, 20, 1, 1)),
@@ -594,6 +643,7 @@ mod tests {
                         total_power: 1.,
                         point_bonus_rate: 0.,
                         model_score: 0,
+                        great_floor: None,
                         score_min: 0,
                         score_max: None,
                         points: pt,

@@ -1,7 +1,11 @@
 import { compareGrowth } from "./profile-update.mjs";
+import { buildAreaConfigurations } from "@/lib/bandori/medley-foundation/search-source";
+import { decodeMedleyProfile } from "../adapter";
+import { skillChord } from "./catalogue.mjs";
 import { ChartCache } from "./charts";
 import { load } from "../tools/snapshot.mjs";
 
+let skippedChords = 0;
 let charts: ChartCache,
   interrupted = false,
   embedded: any;
@@ -130,6 +134,7 @@ function view(raw: any) {
   return {
     raw,
     cards: getGameProfileCards(payload),
+    loadouts: buildAreaConfigurations(new Set(decodeMedleyProfile(payload).areaItems.map(i => i.areaItemId))),
     items: decodeBestdoriProfile(payload.bestdoriProfile).items,
     pot: getGameProfileCharacterPotentials(payload),
     bonus: getGameProfileCharacterMissionBonuses(payload),
@@ -255,6 +260,7 @@ async function dispatch(op: string, p: any) {
     case "prepare": {
       const lib = importLibrary(p.raw);
       request = p.request;
+      skippedChords = 0;
       const norm = decodeBestdoriProfile(lib.payload.bestdoriProfile);
       if (p.noArea) norm.items = {};
       if (p.exclude?.length)
@@ -274,6 +280,7 @@ async function dispatch(op: string, p: any) {
           () => interrupted,
         );
         const { first, rows, eligible } = choice;
+        skippedChords = choice.skipped;
         request = { ...request, song: first.song };
         localCharts[first.key] = first.chart;
         job = prepare({ ...jobData, charts: localCharts }, lib, request);
@@ -323,6 +330,7 @@ async function dispatch(op: string, p: any) {
     }
     case "present": {
       const result = present(jobData, request, job, p);
+      if (result.coverage) result.coverage.skippedChords = skippedChords;
       const cards: any = {};
       function annotate(s: any) {
         if (!s) return;
@@ -334,7 +342,12 @@ async function dispatch(op: string, p: any) {
       }
       annotate(result.best);
       annotate(result.bestSoFar);
-      result.segments?.forEach(annotate);
+      result.segments?.forEach((s) => {
+        annotate(s);
+        s.skillChord = s.songId && result.coverage
+          ? charts.hasChord(s.songId + "/" + s.difficulty)
+          : skillChord(job.input.single.song.notes);
+      });
       job = null;
       fixed = null;
       jobData = null;

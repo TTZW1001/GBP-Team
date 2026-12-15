@@ -77,7 +77,7 @@ function ownedIdsInOrder(owned: ReadonlySet<number>, ids: readonly number[]): nu
   return ids.filter((areaItemId) => owned.has(areaItemId));
 }
 
-function buildAreaConfigurations(ownedAreaItemIds: ReadonlySet<number>): AreaItemConfigurationV1[] {
+export function buildAreaConfigurations(ownedAreaItemIds: ReadonlySet<number>): AreaItemConfigurationV1[] {
   const bandChoices = BAND_AREA_ITEM_GROUP_KEYS
     .map((key) => ownedIdsInOrder(ownedAreaItemIds, BANDORI_AREA_ITEM_IDS_BY_GROUP[key] ?? []))
     .filter((ids) => ids.length > 0);

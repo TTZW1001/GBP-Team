@@ -22,6 +22,8 @@ pub struct ScoreControlTeamV1 {
     pub total_power: f64,
     pub point_bonus_rate: f64,
     pub model_score: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub great_floor: Option<u64>,
     pub score_min: u64,
     /// A capped event formula can have a final bin with no upper boundary.
     pub score_max: Option<u64>,
@@ -950,6 +952,17 @@ impl<Visit: FnMut(ScoreControlTeamV1) -> bool, Stop: FnMut() -> bool> Evaluator<
                 if !(useful(points) || pair.1.is_some_and(useful)) || seen_points.contains(&pair) {
                     continue;
                 }
+                let great_floor = if let Some(n) = input.great_budget {
+                    let Some(low) = self.song.great_floor(skill, p, score, n) else {
+                        continue;
+                    };
+                    if at(low) != points {
+                        continue;
+                    }
+                    Some(low)
+                } else {
+                    None
+                };
                 seen_points.push(pair);
                 let objective = match self.scoring {
                     TeamScoring::AutoOnly(_) => auto_pt.unwrap_or(0),
@@ -983,6 +996,7 @@ impl<Visit: FnMut(ScoreControlTeamV1) -> bool, Stop: FnMut() -> bool> Evaluator<
                     total_power: p,
                     point_bonus_rate: bonus,
                     model_score: score,
+                    great_floor,
                     score_min,
                     score_max,
                     points,
@@ -1567,6 +1581,125 @@ mod maximum_tests {
             "target":"event_point","otherSkills":null,"encoreActor":0,"otherPlayersPower":0,
             "minLeaderScoreUpPercent":0,"minTotalPower":0,"resultLimit":1
         })).unwrap()
+    }
+
+    // Independent per-note oracle: no combo grouping or bound code.
+    #[test]
+    fn exhaustive_and_random_full_combo_positions() {
+        use SkillBehaviorV1::*;
+        let mut input = fixture();
+        let mut rng = 83621u64;
+        let mut random = || {
+            rng = rng.wrapping_mul(6364136223846793005).wrapping_add(1);
+            (rng >> 32) as usize
+        };
+        for n in [12usize, 721] {
+            let mut chart = input.song.clone();
+            chart.notes = (0..n).map(|i| {
+                let mut note = input.song.notes[0];
+                note.note_id = i as u32;
+                note.time_seconds = if n == 12 { (i / 2) as f64 } else { i as f64 / 10. };
+                note.is_skill_trigger = i % (n / 6) == 0 && i / (n / 6) < 6;
+                note
+            }).collect();
+            input.fever = vec![false; n];
+            for medley in [false, true] {
+                let prepared = if medley {
+                    PreparedSong::new(&chart, 0, 1.)
+                } else {
+                    PreparedSong::single(&chart, 1., &input.fever)
+                }.unwrap();
+                for (behavior, pm, gm) in [
+                    (Neutral, 1.0, 1.0),
+                    (Score { score_up_percent: 100. }, 2., 2.),
+                    (ScoreOnPerfect { score_up_percent: 150. }, 2.5, 1.),
+                    (PerfectOnly { score_up_percent: 150. }, 2.5, 0.),
+                    (GreatOrWorseHalf { score_up_percent: 150. }, 2.5, 0.5),
+                ] {
+                    let mut skill = input.cards[0].skill_contexts.mixed;
+                    skill.behavior = behavior;
+                    skill.duration_seconds = if n == 12 { 2. } else { 7. };
+                    let power = 123456.75;
+                    let ap = prepared.uniform_manual_score(skill, power).unwrap();
+                    let budget = if n == 12 { 3 } else { 30 };
+                    let floor = prepared.great_floor(skill, power, ap, budget).unwrap();
+                    let mut windows = Vec::new();
+                    let mut next: f64 = 0.;
+                    for t in chart.notes.iter().filter(|x| x.is_skill_trigger) {
+                        let start = if medley { t.time_seconds } else { next.max(t.time_seconds) };
+                        let end = start + skill.duration_seconds;
+                        windows.push((t.note_id as usize, start, end));
+                        next = end + 0.75;
+                    }
+                    let mut choices = vec![false; n];
+                    let mut min = u64::MAX;
+                    for mask in 0..if n == 12 { 4096u32 } else { 256 } {
+                        if n == 12 {
+                            if mask.count_ones() > budget { continue; }
+                            for (i, x) in choices.iter_mut().enumerate() {
+                                *x = mask & (1 << i) != 0;
+                            }
+                        } else {
+                            choices.fill(false);
+                            for _ in 0..random() % 31 { choices[random() % n] = true; }
+                        }
+                        for include_chord in [true, false] {
+                            let mut total = 0i64;
+                            for (i, note) in chart.notes.iter().enumerate() {
+                                let rate = match i {
+                                    0..20 => 1.,
+                                    20..50 => 1.01,
+                                    50..100 => 1.02,
+                                    100..300 => 1.01 + (i / 50) as f64 * 0.01,
+                                    _ if medley => 1.04 + (i / 100) as f64 * 0.01,
+                                    _ => (1.04 + (i / 100) as f64 * 0.01).min(1.11),
+                                };
+                                let (judge, mult) = if choices[i] { (0.8, gm) } else { (1.1, pm) };
+                                let base = (power * (3.6 / n as f64) * rate * judge).floor();
+                                total += base as i64;
+                                for &(j, start, end) in &windows {
+                                    if i > j && note.time_seconds >= start && note.time_seconds <= end
+                                        && (include_chord || note.time_seconds != chart.notes[j].time_seconds) {
+                                        total += (base * mult).floor() as i64 - base as i64;
+                                    }
+                                }
+                            }
+                            let score = total as u64;
+                            min = min.min(score);
+                            assert!((floor..=ap).contains(&score), "{n} {medley} {behavior:?} {floor} {score} {ap}");
+                            if n == 12 && mask == 0 && include_chord { assert_eq!(score, ap); }
+                        }
+                    }
+                    if n == 12 && gm >= 1. { assert_eq!(floor, min); }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn tolerance_filters_a_fixed_population_monotonically() {
+        let mut input = fixture();
+        input.perfect_rate.numerator = 1;
+        input.perfect_rate.decimal_scale = 0;
+        input.event_rule = SingleEventRuleV1::Normal { base: 100., divisor: 9750., formula: 2 };
+        let mut previous = None;
+        for budget in [None, Some(1), Some(3), Some(10), Some(20)] {
+            input.great_budget = budget;
+            let mut teams = BTreeSet::new();
+            let stats = generate_teams(&input, ControlLive::Free, 10000, false, None, |team| {
+                let low = team.great_floor.unwrap_or(team.model_score);
+                assert!(low >= team.score_min && team.score_max.is_none_or(|hi| team.model_score <= hi));
+                assert_eq!(points_at(&input, ControlLive::Free, low, team.point_bonus_rate, team.support_power), team.points);
+                teams.insert((team.configuration_index, team.member_instance_ids));
+                false
+            }, || false).unwrap();
+            assert!(stats.exhaustive);
+            println!("budget={budget:?} evaluated={} retained={}", stats.evaluated, teams.len());
+            if let Some(prev) = previous {
+                assert!(teams.is_subset(&prev));
+            }
+            previous = Some(teams);
+        }
     }
 
     #[test]

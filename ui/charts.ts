@@ -1,4 +1,4 @@
-import { chartsOf, checkChart, filterCharts } from "./catalogue.mjs";
+import { skillChord, chartsOf, checkChart, filterCharts } from "./catalogue.mjs";
 import { normalizeBestdoriScoringChart as normalize } from "../adapter";
 import { store } from "./storage";
 import { hash } from "../tools/snapshot.mjs";
@@ -11,6 +11,7 @@ type RecordData = {
 };
 export class ChartCache {
   private local = new Set<string>();
+  private chords = new Set<string>();
   private compiled = new Map<string, string>();
   private pending = new Map<string, Promise<void>>();
   private seed: Record<string, any> = {};
@@ -131,6 +132,9 @@ export class ChartCache {
     if (!header || buffer) throw Error("谱面包不完整");
     return count;
   }
+  hasChord(key: string) {
+    return this.chords.has(key);
+  }
   async select(settings: any, allowAuto: boolean, cancel: () => boolean) {
     const { eligible, rows } = filterCharts(
       this.rows,
@@ -142,6 +146,7 @@ export class ChartCache {
     if (!rows.length)
       throw Error("符合条件 " + eligible + " 张，已缓存 0 张。请先下载谱面");
     const selected: any[] = [];
+    let skipped = 0;
     let first: any;
     for (let start = 0; start < rows.length; start += 32) {
       if (cancel()) throw Error("已取消");
@@ -156,14 +161,18 @@ export class ChartCache {
           if (!data) return;
           const key = row.level + ":" + row.key + ":" + data.digest;
           const raw = JSON.parse(data.raw);
-          if (key !== cached)
+          if (key !== cached) {
+            const notes = normalize(raw);
+            if (skillChord(notes)) this.chords.add(row.key);
+            else this.chords.delete(row.key);
             batch[key] = {
               slot: 0,
               songId: row.songId,
               difficulty: row.difficulty,
               playLevel: row.level,
-              notes: normalize(raw),
+              notes,
             };
+          }
           return { row, key, raw };
         }),
       );
@@ -172,6 +181,10 @@ export class ChartCache {
         if (!item) continue;
         const { row, key } = item;
         this.compiled.set(row.key, key);
+        if (settings.skipChords && this.chords.has(row.key)) {
+          skipped++;
+          continue;
+        }
         first ??= {
           song: { songId: row.songId, difficulty: row.difficulty },
           chart: item.raw,
@@ -180,9 +193,10 @@ export class ChartCache {
         selected.push({ key, manual: row.manual, auto: row.auto, ms: row.ms });
       }
       if (start % 256 === 0)
-        postMessage({ compiled: selected.length, total: rows.length });
+        postMessage({ compiled: start + group.length, total: rows.length });
     }
+    if (!first && skipped) throw Error("排除技能双押后没有可用缓存，请补全谱面或取消筛选");
     if (!first) throw Error("缓存校验失败，请补全谱面");
-    return { first, rows: selected, eligible };
+    return { first, rows: selected, eligible: eligible - skipped, skipped };
   }
 }

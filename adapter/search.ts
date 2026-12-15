@@ -34,6 +34,9 @@ export type Request = {
   currentPt?: number;
   targetPt?: number;
   finishOnly?: boolean;
+  maxLevelOnly?: boolean;
+  greatBudget?: number;
+  fixedItems?: number[];
   autoRemaining?: number;
   allowAutoFinishBoost?: boolean;
 };
@@ -167,10 +170,13 @@ export function prepare(
   };
   const { cardsById, charactersById, skillsById, areaItemsById, songsById } =
     data;
-  for (const item of decodeMedleyProfile(library.payload).areaItems) {
+  const profile = decodeMedleyProfile(library.payload);
+  for (const item of profile.areaItems) {
     if (item.level > areaItemsById[item.areaItemId]?.level?.[3])
       throw Error("Area level exceeds CN master");
   }
+  const budget = control ? integer(r.greatBudget ?? 0, "greatBudget", 100) : 0;
+  if (budget && r.autoRemaining) throw Error("全连容错仅支持手动演出，请将剩余 AUTO 设为 0");
   const source = {
     profilePayload: library.payload,
     cardsById,
@@ -179,7 +185,7 @@ export function prepare(
     areaItemsById,
     songsById,
     eventBonus: event?.bonus ?? null,
-    perfectRatePercentText: r.perfectRate ?? "100",
+    perfectRatePercentText: budget ? "100" : r.perfectRate ?? "100",
   };
   const song = (s?: Song) => {
     if (!s || !songsById[integer(s.songId, "songId")]?.publishedAt?.[3])
@@ -228,8 +234,32 @@ export function prepare(
   if (freeVersus)
     input.eventRule = { kind: "normal", base: 100, divisor: 9750, formula };
   if (!control) return job(settings.target === "score" ? "score" : "pt", input);
+  if (r.fixedItems) {
+    const fixed = r.fixedItems;
+    input.areaConfigurations = input.areaConfigurations.filter(({ selectedAreaItemIds: ids }) =>
+      ids.length === fixed.length && ids.every((id) => fixed.includes(id)),
+    );
+    if (!input.areaConfigurations.length)
+      throw Error("当前档案无法使用这套道具，请重新选择区域道具");
+  }
+  if (r.maxLevelOnly) {
+    const capped = new Set<number>();
+    for (const c of profile.cards) {
+      const m = cardsById[c.cardId];
+      const cap = m.levelLimit + (c.isTrained ? m.stat.training?.levelLimit ?? 0 : 0);
+      if (c.level === cap) capped.add(c.cardId);
+    }
+    // Keep instance indices and support members intact.
+    const members = new Set<number>();
+    for (const c of input.cards) {
+      if (!capped.has(c.masterCardId)) c.isExcluded = true;
+      if (!c.isExcluded) members.add(c.characterId);
+    }
+    if (members.size < 5)
+      throw Error("可用满级成员不足 5 位，请取消「仅用满级主队」或调整排除条件");
+  }
   return job("control", {
-    single: input,
+    single: budget ? { ...input, greatBudget: budget } : input,
     currentPt: integer(r.currentPt, "currentPt"),
     targetPt: integer(r.targetPt, "targetPt"),
     finishOnly: r.finishOnly ?? false,
@@ -259,6 +289,8 @@ function regularWindow(segment: any, cards: any[]) {
     Number((BigInt(score) * normal + event - 1n) / event);
   return {
     power: Number(normal) / 1e6,
+    ...(segment.modelScore == null ? {} : { modelScore: first(segment.modelScore) }),
+    ...(segment.greatFloor == null ? {} : { greatFloor: first(segment.greatFloor) }),
     minScore: first(segment.minScore),
     maxScore: segment.maxScore == null ? null : first(segment.maxScore + 1) - 1,
   };
@@ -338,7 +370,8 @@ export function present(
           ? "versus"
           : "free"),
       perfectRate:
-        r.objective === "power" ? undefined : (r.perfectRate ?? "100"),
+        r.objective === "power" ? undefined : job.input.single?.greatBudget ? "100" : (r.perfectRate ?? "100"),
+      greatBudget: job.input.single?.greatBudget,
       placement:
         r.placement ??
         (event?.eventType === "festival" && r.objective === "control"

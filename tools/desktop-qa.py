@@ -68,6 +68,7 @@ def launch(t,again=False):
                 act('mode:'+mode)
                 if mode in ['pt','control']:event(330)
                 if mode=='control':
+                    if not real:name('maxLevelOnly').uncheck()
                     name('current').fill('10000');name('target').fill('12500' if real else '10252')
                     if real:name('auto').fill('2')
                 start=time.monotonic()

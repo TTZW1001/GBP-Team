@@ -91,6 +91,26 @@ test("invalid and unsupported requests are rejected", () => {
     );
   }
 });
+test("control filters by current training cap without modifying the library or exclusions", () => {
+  const request = {
+    objective: "control", song, eventId: 332, liveType: "free",
+    currentPt: 0, targetPt: 200, maxLevelOnly: true,
+  };
+  assert.throws(() => prepare(data, library, request), /可用满级成员不足/);
+  const template = decodeMedleyProfile(library.payload).cards[0];
+  const cards = [3, 4, 5, 9, 13, 17, 21, 25].map((cardId) => ({
+    ...template, cardId, level: data.cardsById[cardId].levelLimit,
+    isTrained: cardId === 4, isExcluded: cardId === 25,
+  }));
+  const sample = importLibrary(encodeBestdoriProfile({
+    server: 3, name: "level", cards, potentials: [], items: {},
+  }));
+  const excluded = (maxLevelOnly) =>
+    prepare(data, sample, { ...request, maxLevelOnly }).input.single.cards
+      .filter((c) => c.isExcluded).map((c) => c.masterCardId).sort((a,b) => a-b);
+  assert.deepEqual(excluded(true), [4, 25]);
+  assert.deepEqual(excluded(false), [25]);
+});
 test("small independent exhaustive power reference including duplicate characters, area and events", () => {
   const template = decodeMedleyProfile(library.payload).cards[0];
   const cards = [1, 2, 5, 9, 13, 17, 21, 25, 29, 33].map((cardId, i) => ({
@@ -395,6 +415,45 @@ const freeVs = {
   currentPt: 0,
 };
 
+test("manual GREAT budget uses AP baseline and accepts only a single Pt band", () => {
+  const r = { ...freeVs, targetPt: 107, finishOnly: true, perfectRate: "97", greatBudget: 10 };
+  const job = prepare(data, library, r);
+  assert.deepEqual(job.input.single.perfectRate, { numerator: 1, decimalScale: 0 });
+  const [s] = present(data, r, job, native(job)).segments;
+  assert.ok(s.greatFloor >= s.minScore && s.modelScore <= s.maxScore);
+  assert.ok(s.regular.greatFloor < s.regular.modelScore);
+  assert.throws(() => prepare(data, library, { ...r, autoRemaining: 1 }), /AUTO/);
+  assert.throws(() => prepare(data, library, { ...r, fixedItems: [999999] }), /道具/);
+  const pinned = prepare(data, library, { ...r, fixedItems: s.areaItemIds });
+  assert.equal(pinned.input.single.areaConfigurations.length, 1);
+  assert.equal(present(data, r, job, native(job)).assumptions.perfectRate, "100");
+  for (const c of pinned.input.single.cards) {
+    c.characterParameter = c.characterParameter.map(x => x * 0.92);
+    c.eventParameter = c.eventParameter.map(x => x * 0.92);
+  }
+  pinned.input.single.greatBudget = 100;
+  const rejected = native(pinned);
+  assert.equal(rejected.segments.length, 0);
+  assert.equal(rejected.decision, "undetermined");
+  assert.equal(rejected.proof, undefined);
+  pinned.input.autoRemaining = 1;
+  assert.throws(() => native(pinned), /manual play/);
+  pinned.input.autoRemaining = 0;
+  delete pinned.input.single.greatBudget;
+  assert.equal(native(pinned).segments.length, 1);
+});
+test("chord filtering works on scoring points after slide/hold normalization", async () => {
+  const { normalizeBestdoriScoringChart } = await import("../dist/adapter.mjs");
+  const { skillChord } = await import("../ui/catalogue.mjs");
+  const notes = [{ type: "BPM", beat: 0, bpm: 120 },
+    ...Array.from({length: 6}, (_, i) => ({ type: "Single", beat: i * 4 + 1, skill: true }))];
+  const chord = (entity) => skillChord(normalizeBestdoriScoringChart([...notes, entity]));
+  assert.equal(chord({ type: "Long", connections: [{beat: 0}, {beat: 1}] }), true);
+  assert.equal(chord({ type: "Slide", connections: [{beat: 0}, {beat: 1, hidden: true}, {beat: 2}] }), false);
+  assert.equal(chord({ type: "Slide", connections: [{beat: 0}, {beat: 1}, {beat: 2}] }), true);
+  assert.equal(chord({ type: "Directional", beat: 1.000001 }), false);
+  assert.equal(chord({ type: "BPM", beat: 1, bpm: 150 }), false);
+});
 test("CN versus Free LIVE uses event power once and exact regular-score bounds", () => {
   const request = { ...freeVs, targetPt: 107, finishOnly: true };
   const { single, versusFormula } = prepare(data, library, request).input;

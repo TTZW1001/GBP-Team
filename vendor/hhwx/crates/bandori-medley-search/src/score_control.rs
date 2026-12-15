@@ -103,6 +103,13 @@ pub fn decode_score_control_input(json: &str) -> Result<ScoreControlInput, Searc
             "settlement placement requires a VS room and must be 4 or 5",
         ));
     }
+    if input.single.great_budget.is_some() && input.auto_remaining > 0 {
+        return Err(SearchError::new(
+            SearchErrorCode::UnsupportedRules,
+            "greatBudget",
+            "GREAT tolerance requires manual play",
+        ));
+    }
     if input.auto_remaining > 100
         || (input.auto_remaining > 0 && (input.server.is_none() || !input.live().allows_auto()))
     {
@@ -183,7 +190,7 @@ pub fn decode_score_control_input(json: &str) -> Result<ScoreControlInput, Searc
                 single
                     .cards
                     .get(id as usize)
-                    .is_some_and(|c| characters.insert(c.character_id))
+                    .is_some_and(|c| !c.is_excluded && characters.insert(c.character_id))
             })
         {
             return Err(SearchError::new(
@@ -239,6 +246,8 @@ struct Segment {
     total_power: f64,
     point_bonus_rate: f64,
     model_score: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    great_floor: Option<u64>,
     min_score: u64,
     max_score: Option<u64>,
     boost: u8,
@@ -492,6 +501,7 @@ fn hydrate(
             total_power: team.total_power,
             point_bonus_rate: team.point_bonus_rate,
             model_score,
+            great_floor: if leg.auto { None } else { team.great_floor },
             min_score,
             max_score,
             play_mode,
@@ -1257,6 +1267,7 @@ mod tests {
                 total_power: 0.0,
                 point_bonus_rate: 0.0,
                 model_score: 0,
+                great_floor: None,
                 min_score: 0,
                 max_score: None,
                 boost,
