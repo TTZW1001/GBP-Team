@@ -1,4 +1,3 @@
-declare const __P5_PREVIEW__: boolean;
 import { compareGrowth } from "./profile-update.mjs";
 import { ChartCache } from "./charts";
 import { load } from "../tools/snapshot.mjs";
@@ -186,7 +185,6 @@ async function dispatch(op: string, p: any) {
       interrupted = true;
       return true;
     case "pasteProfile": {
-      if (!__P5_PREVIEW__) throw Error("Unsupported operation");
       try {
         const file = JSON.parse(p.text.trim());
         if (
@@ -231,7 +229,14 @@ async function dispatch(op: string, p: any) {
       }
     }
     case "import":
-      return view(JSON.parse((await p.text()).replace(/^\uFEFF/, "")));
+      {
+        const text = await p.text();
+        try {
+          return view(JSON.parse(text.replace(/^\uFEFF/, "")));
+        } catch {
+          throw Error("无法读取档案，请选择完整的国服 HHWX 或 Bestdori JSON 文件");
+        }
+      }
     case "view":
       return view(p);
     case "edit":

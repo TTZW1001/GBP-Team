@@ -1,6 +1,6 @@
 {
   "productName": "GBP-Team",
-  "version": "0.4.0",
+  "version": "0.4.2",
   "identifier": "local.gbp.team",
   "build": { "frontendDist": "web" },
   "app": {

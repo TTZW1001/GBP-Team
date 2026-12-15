@@ -22,3 +22,4 @@ __pycache__/
 *.har
 *.pcap*
 /P[0-5]/
+/desktop/icons/local.ico

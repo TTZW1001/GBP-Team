@@ -65,7 +65,14 @@ def exercise(p,act,name,event,capture,proc,again,real,root):
         assert count()==1
         p.wait_for_selector('[data-act=undoProfile]')
         capture('paste-library')
-        print('invalid, mismatched, update OK')
+        lower=json.loads(json.dumps(f))
+        lower['data']['cards']['levels']=[7,1]
+        paste(lower)
+        p.locator('dialog').filter(has_text='仅可新建').wait_for()
+        assert not p.locator('dialog').get_by_text('确认更新').count()
+        act('close')
+        assert count()==1
+        print('invalid, mismatched, update and decrease guard OK')
         return
     act('page:0')
     for mode in ['power','score','pt','control']:

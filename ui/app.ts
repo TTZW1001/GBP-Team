@@ -28,7 +28,6 @@ import {
   FileUp,
   PanelTop,
   UserRound,
-  Crown,
   Flame,
   RotateCcw,
   Pencil,
@@ -96,10 +95,8 @@ const choice = (
 ) => field(label, select(key, value, choices), cls);
 const check = (key: string, label: string, state: boolean) =>
   `<label class="check"><input type="checkbox" name="${key}" ${state ? "checked" : ""}>${esc(label)}</label>`;
-const fmt = (n: any) =>
-  n == null
-    ? "—"
-    : Number(n).toLocaleString("zh-CN", { maximumFractionDigits: 2 });
+const numbers = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 2 });
+const fmt = (n: any) => n == null ? "—" : numbers.format(Number(n));
 const time = (v: number) =>
   new Date(v).toLocaleString("zh-CN", { hour12: false });
 const modes = {
@@ -260,8 +257,17 @@ const remember = () => {
   localStorage.setItem("settings", JSON.stringify(prefs));
   localStorage.setItem("query", JSON.stringify(q));
 };
+function message(text: unknown) {
+  const value = String(text).replace(/^(Error: )+/, "");
+  if (/^HTTP [45]/.test(value)) return value.includes("429") ? "请求过于频繁，请稍后重试" : "资源暂时不可用，请稍后重试";
+  if (/^Unexpected token|^Unexpected end of JSON/.test(value)) return "文件不完整或格式有误";
+  if (/quotaexceeded/i.test(value)) return "本地存储空间不足，请先清理图片缓存";
+  if (/timed? ?out|timeout/i.test(value)) return "请求超时，请稍后重试";
+  if (/failed to fetch|networkerror|error sending request/i.test(value)) return "网络连接失败，请检查网络后重试";
+  return value;
+}
 function notify(text: any) {
-  $("output").textContent = String(text).replace(/^(Error: )+/, "");
+  $("output").textContent = message(text);
   clearTimeout(toast);
   toast = setTimeout(() => ($("output").textContent = ""), 2400);
 }
@@ -279,7 +285,7 @@ function shell() {
   document.documentElement.dataset.theme = prefs.theme;
   $("aside").innerHTML =
     logo() +
-    `<nav>${[Users, Layers, Database, History, Settings].map((i, k) => btn("page:" + k, pages[k], i, page === k ? "on" : "", page === k ? 'aria-current="page"' : "")).join("")}</nav><div class="bottom">${btn("page:2", prefs.offline ? "离线模式" : syncing ? "正在更新" : d?.issues.length ? "使用本地缓存" : "国服 · 本地数据", Database, "plain")}<small>GBP-Team　${__P5_PREVIEW__ ? "v0.4.1 预览" : "v0.4.0"}</small></div>`;
+    `<nav>${[Users, Layers, Database, History, Settings].map((i, k) => btn("page:" + k, pages[k], i, page === k ? "on" : "", page === k ? 'aria-current="page"' : "")).join("")}</nav><div class="bottom">${btn("page:2", prefs.offline ? "离线模式" : syncing ? "正在更新" : d?.issues.length ? "使用本地缓存" : "国服 · 本地数据", Database, "plain")}<small>GBP-Team　${"v" + __APP_VERSION__}</small></div>`;
 }
 function render(reset = false) {
   shell();
@@ -289,12 +295,12 @@ function render(reset = false) {
     main.innerHTML = `<p>${esc(errorText || "正在校验本地数据…")}</p>`;
     return;
   }
-  main.innerHTML = `<div class="wrap"><header class="top"><h1>${pages[page]}</h1>${page < 2 ? `<div class="flex">${profiles.length ? `<label class="profile">${icon(UserRound)}${select("profile", active?.id, Object.fromEntries(profiles.map((p) => [p.id, p.title])))}</label>` : ""}${page === 1 ? (__P5_PREVIEW__ ? btn("paste", "粘贴档案", undefined, "", 'title="HHWX 导出后按 Ctrl+V"') : "") + btn("import", "导入档案", FileUp, "primary") : ""}</div>` : ""}</header>${[calculator, library, game, historyPage, settings][page]()}</div>`;
+  main.innerHTML = `<div class="wrap"><header class="top"><h1>${pages[page]}</h1>${page < 2 ? `<div class="flex">${profiles.length ? `<label class="profile">${icon(UserRound)}${select("profile", active?.id, Object.fromEntries(profiles.map((p) => [p.id, p.title])))}</label>` : ""}${page === 1 ? btn("paste", "粘贴档案", undefined, "", 'title="HHWX 导出后按 Ctrl+V"') + btn("import", "导入档案", FileUp, "primary") : ""}</div>` : ""}</header>${[calculator, library, game, historyPage, settings][page]()}</div>`;
   main.scrollTop = y;
   observe();
 }
 function picker(key: string, label: string, title: string, cls = "") {
-  return field(label, btn("pick:" + key, title, undefined, "picker"), cls);
+  return field(label, btn("pick:" + key, title, undefined, "picker", `title="${esc(title)}"`), cls);
 }
 function songFields(suffix: string) {
   const id = q["song" + suffix],
@@ -389,10 +395,10 @@ function calculator() {
  </div>
  <details id="advanced" ${advanced ? "open" : ""}><summary>${icon(SlidersHorizontal)}高级设置 ${icon(ChevronDown, 14)} <span>${esc(q.limit)} 秒</span></summary>
  <div class="grid">${automatic ? autoAdvanced(vs) : ""}${num("limit", "搜索时限（秒）", q.limit, 1, 3600)}${power ? "" : num("rate", "PERFECT（%）", q.rate, 0, 100, 0.01)}${choice("area", "区域道具", q.area || "owned", { owned: "已拥有 · 自动优化", none: "不使用" })}${field("额外排除主队卡牌", input("exclude", q.exclude || "", "text", 'placeholder="卡牌 ID，以逗号分隔"'))}</div></details></fieldset>
- <footer><span class="muted">${esc(working || label || (view ? `可选 ${view.cards.filter((c) => !c.isExcluded).length} 张卡牌` : "未选择档案"))}</span>${working ? btn("cancel", "取消计算", Square) : active ? `<button class="primary" ${unsupported || need || busy ? "disabled" : ""}>${icon(Play, 15)}开始计算</button>` : btn("import", "导入档案", FileUp, "primary")}</footer></form>
+ <footer><span class="muted">${esc(working || label || (view ? `可选 ${view.cards.filter((c) => !c.isExcluded).length} 张卡牌` : "未选择档案"))}</span>${working ? btn("cancel", cancelled ? "取消中…" : "取消计算", Square, "", cancelled ? "disabled" : "") : active ? `<button class="primary" ${unsupported || need || busy ? "disabled" : ""}>${icon(Play, 15)}开始计算</button>` : btn("import", "导入档案", FileUp, "primary")}</footer></form>
  ${errorText ? `<p role="alert">${esc(errorText)}</p>` : ""}
  <section class="results"><header><h2>${control ? "控分路线" : "配队结果"}</h2>${last ? `<small>${esc(time(last.when))}</small>` : ""}</header>
- ${last ? resultBox(last) : `<div class="empty"><div class="slots">${Array.from({ length: 5 }, (_, i) => `<span>${icon(i === 2 ? Crown : UserRound, 24)}</span>`).join("")}</div>${working ? "正在搜索…" : active ? "等待计算" : "导入 HHWX 或 Bestdori 档案后开始计算"}</div>`}</section>`;
+ ${last ? resultBox(last) : `<div class="empty">${working ? esc(working) : active ? "设置条件后开始计算" : "导入 HHWX 或 Bestdori 档案后开始计算"}</div>`}</section>`;
 }
 function makeRequest() {
   const { control, pt, vs, power, live, medley, type } = scope();
@@ -506,7 +512,7 @@ function resultBox(rec: any) {
       .map((id, i) => {
         const c = cards[id],
           leader = i === 2 && query.mode !== "power";
-        return `<button data-act="preview:${id}" type="button" title="${esc(d.cards[id]?.name)}">${thumb(c)}<strong>${esc(char(id))}</strong><small>${leader ? "队长" : i + 1 + " 号位"} · 技能 ${c.skillLevel}</small></button>`;
+        return `<button class="${leader ? "leader" : ""}" data-act="preview:${id}" type="button" title="${esc(d.cards[id]?.name)}">${thumb(c)}<strong>${esc(char(id))}</strong><small>${leader ? "<b>队长</b>" : i + 1 + " 号位"} · 技能 ${c.skillLevel}</small></button>`;
       })
       .join(
         "",
@@ -514,7 +520,7 @@ function resultBox(rec: any) {
   const items = (s: any) =>
     `<div class="items">区域道具　${s.areaItemIds?.map((id) => esc(d.items[id]?.name || "#" + id) + (rec.levels[id] ? " Lv." + rec.levels[id] : "")).join("　") || "无"}</div>`;
   const end = segments.at(-1)?.endPt ?? query.current;
-  return `<article><header><strong data-decision="${r.decision}">${esc(r.coverage && r.decision === "candidate" ? "已找到可行路线 · 未证明最优" : decisions[r.decision])}${r.reason === "timed_out" ? " · 超时" : r.reason === "cancelled" ? " · 已取消" : ""}</strong><small title="按给定条件计算，国服实机结算尚未校准">模型结果 · 实服待验证</small></header>${coverageText(r)}
+  return `<article><header><strong data-decision="${esc(r.decision)}">${esc(r.coverage && r.decision === "candidate" ? "已找到可行路线 · 未证明最优" : decisions[r.decision])}${r.reason === "timed_out" ? " · 超时" : r.reason === "cancelled" ? " · 已取消" : ""}</strong><small title="按给定条件计算，国服实机结算尚未校准">模型结果 · 实服待验证</small></header>${coverageText(r)}
  ${
    best
      ? `<div class="metrics">${best.totalPower != null ? metric("综合力", fmt(best.totalPower)) : ""}${best.averageScore != null || best.totalAverageScore != null ? metric(best.teams ? "三曲总期望分" : "演出期望分", fmt(best.totalAverageScore ?? best.averageScore)) : ""}${best.settlement ? metric("活动 Pt", fmt(best.settlement.eventPoint)) : ""}${best.pointBonusRate ? metric("活动加成", fmt(best.pointBonusRate * 100) + "%") : ""}</div>
@@ -524,18 +530,18 @@ function resultBox(rec: any) {
  ${
    ctrl
      ? `<div class="metrics">${metric("累计 Pt", fmt(end))}${metric("剩余差值", fmt(query.target - end))}${metric("总局数", fmt(r.plays))}${metric("总火耗", fmt(r.fireUsed))}${metric("AUTO", fmt(r.autoUsed))}${rec.durationMs ? metric("预计演出", duration(rec.durationMs)) : ""}${metric("换队", fmt(r.changes))}</div>
- ${segments.map((s, i) => `<div class="segment"><strong>${i + 1} · ${esc(s.name || d.songs[s.songId || rec.request.song?.songId]?.name)}　${esc((s.difficulty || rec.request.song?.difficulty || "").toUpperCase())} Lv.${s.level || "—"}　${s.phase === "route" ? "" : s.phase === "finish" ? "收尾" : "逼近"}　${s.playMode === "manual" ? "手动" : "AUTO"} · ${s.boost} 火　+${fmt(s.ptPerPlay)} Pt × ${s.plays} 局　→　${fmt(s.endPt)} Pt</strong><p>得分区间 ${fmt(s.minScore)} – ${s.maxScore == null ? "不限" : fmt(s.maxScore)}　综合力 ${fmt(s.totalPower)}</p>${team(s)}${items(s)}</div>`).join("")}<div class="line replan">${num("actual", "实际累计 Pt", query.current)}${rec.request.liveType === "versus" ? "" : num("leftAuto", "当前剩余 AUTO", query.auto, 0, 100)}${r.coverage ? optional("leftFire", "当前剩余火数", query.fireLimit, 99999999) : ""}${btn("replan", "重新规划", RotateCcw, "", working ? "disabled" : "")}</div>`
+ ${segments.map((s, i) => `<div class="segment"><header><strong>${i + 1} · ${esc(s.name || d.songs[s.songId || rec.request.song?.songId]?.name)}　${esc((s.difficulty || rec.request.song?.difficulty || "").toUpperCase())} Lv.${s.level || "—"}</strong><span>${s.phase === "route" ? "" : s.phase === "finish" ? "收尾" : "逼近"}　${s.playMode === "manual" ? "手动" : "AUTO"} · ${s.boost} 火</span></header><div class="yield">+${fmt(s.ptPerPlay)} Pt × ${s.plays} 局　→　累计 ${fmt(s.endPt)} Pt</div><p>得分区间 ${fmt(s.minScore)} – ${s.maxScore == null ? "不限" : fmt(s.maxScore)}　综合力 ${fmt(s.totalPower)}</p>${team(s)}${items(s)}</div>`).join("")}${record && !profiles.some((p) => p.id === record.profile) ? "" : `<div class="line replan">${num("actual", "实际累计 Pt", query.current)}${rec.request.liveType === "versus" ? "" : num("leftAuto", "当前剩余 AUTO", query.auto, 0, 100)}${r.coverage ? optional("leftFire", "当前剩余火数", query.fireLimit, 99999999) : ""}${btn("replan", "重新规划", RotateCcw, "", working ? "disabled" : "")}</div>`}`
      : ""
  }
  ${r.reason && !["timed_out", "cancelled"].includes(r.reason) ? `<p>${esc(({ partial_cache: "仅覆盖已有缓存", bounded_search: "搜索未穷尽", memory_exhausted: "内存预算已用完" } as Bag)[r.reason] || r.reason)}</p>` : ""}</article>`;
 }
 function library() {
   if (!view) return `<div class="empty">${icon(Layers, 32)}暂无个人档案</div>`;
-  return `<div class="line spread"><span>${view.cards.length} 张卡牌　<small>${esc(active.source)}${__P5_PREVIEW__ && active.refreshed ? " · " + esc(time(active.refreshed)) : ""}</small></span><div class="flex">${__P5_PREVIEW__ && active.previous ? btn("undoProfile", "撤销更新", RotateCcw) : ""}${btn("rename", "重命名", Pencil)}${btn("export", "导出", ArrowUpFromLine)}${btn("remove", "删除", Trash2)}</div></div>
+  return `<div class="line spread"><span>${view.cards.length} 张卡牌　<small>${esc(active.source)}${active.refreshed ? " · " + esc(time(active.refreshed)) : ""}</small></span><div class="flex">${active.previous ? btn("undoProfile", "撤销更新", RotateCcw) : ""}${btn("rename", "重命名", Pencil)}${btn("export", "导出", ArrowUpFromLine)}${btn("remove", "删除", Trash2)}</div></div>
  <div class="tabs">${["卡牌", "区域道具", "角色养成"].map((v, i) => btn("tab:" + i, v, null, i === tab ? "selected" : "")).join("")}</div>
  ${
    tab === 0
-     ? `<div class="filters">${input("search", filters.search, "search", 'placeholder="名称 / 角色 / ID"')}${select("character", filters.character, { "*": "全部角色", ...Object.fromEntries(Object.entries<any>(d.characters).map(([id, c]) => ["c" + id, c.name])) })}${select("band", filters.band, { "*": "全部乐队", ...Object.fromEntries(Object.entries(bands).map(([id, b]) => ["b" + id, b])) })}${select("attr", filters.attr, { "*": "属性", ...attrs })}${select("rarity", filters.rarity, { "*": "星级", ...Object.fromEntries([5, 4, 3, 2, 1].map((n) => ["s" + n, n + " 星"])) })}${select("status", filters.status, { "*": "养成状态", trained: "已特训", raw: "未特训", max: "技能满级", excluded: "已排除" })}</div><div id="list">${cardList()}</div>`
+     ? `<div class="filters">${input("search", filters.search, "search", 'placeholder="卡名 / 角色 / ID" aria-label="筛选卡牌"')}${select("character", filters.character, { "*": "全部角色", ...Object.fromEntries(Object.entries<any>(d.characters).map(([id, c]) => ["c" + id, c.name])) })}${select("band", filters.band, { "*": "全部乐队", ...Object.fromEntries(Object.entries(bands).map(([id, b]) => ["b" + id, b])) })}${select("attr", filters.attr, { "*": "属性", ...attrs })}${select("rarity", filters.rarity, { "*": "星级", ...Object.fromEntries([5, 4, 3, 2, 1].map((n) => ["s" + n, n + " 星"])) })}${select("status", filters.status, { "*": "养成状态", trained: "已特训", raw: "未特训", max: "技能满级", excluded: "已排除" })}</div><div id="list">${cardList()}</div>`
      : tab === 1
        ? d.groups
            .map(
@@ -562,6 +568,7 @@ function library() {
 function cardList() {
   const f = filters,
     match = (key, value) => !f[key] || f[key] === "*" || f[key] === value;
+  const term = (f.search || "").trim().toLowerCase().replace(/^#/, "");
   const rows = view.cards
     .filter((c) => {
       const m = d.cards[c.cardId] || {};
@@ -573,17 +580,22 @@ function cardList() {
         (match("status", c.isTrained ? "trained" : "raw") ||
           (f.status === "max" && c.skillLevel === 5) ||
           (f.status === "excluded" && c.isExcluded)) &&
-        (char(c.cardId) + m.name + c.cardId)
+        (char(c.cardId) + " " + m.name + " " + c.cardId)
           .toLowerCase()
-          .includes((f.search || "").trim().toLowerCase())
+          .includes(term)
       );
     })
     .sort((a, b) => b.cardId - a.cardId);
-  return `<p>${rows.length} 张　·　${Math.ceil(shown / 60)} / ${Math.max(1, Math.ceil(rows.length / 60))} 页</p><div class="cards">${rows
+  const filtered = Object.values(f).some((value) => value && value !== "*");
+  const reset = filtered ? btn("clearFilters", "清除筛选", RotateCcw, "plain") : "";
+  if (!rows.length) return `<div class="empty">没有符合条件的卡牌${reset}</div>`;
+  const pages = Math.ceil(rows.length / 60);
+  shown = Math.min(shown, pages * 60);
+  return `<div class="spread line listhead"><small>${filtered ? "已筛选 " + rows.length + " 张" : ""}${pages > 1 ? "　" + shown / 60 + " / " + pages + " 页" : ""}</small>${reset}</div><div class="cards">${rows
     .slice(shown - 60, shown)
     .map((c) => {
       const m = d.cards[c.cardId] || {};
-      return `<button type="button" data-act="card:${c.cardId}" title="#${c.cardId} ${esc(m.name)}">${thumb(c)}<span><strong>${esc(char(c.cardId))}</strong><small>${m.rarity || "?"}★ · ${esc(attrs[m.attr])}</small><small>Lv.${c.level} · 技能 ${c.skillLevel} ${c.isExcluded ? "排除" : ""}</small></span></button>`;
+      return `<button type="button" data-act="card:${c.cardId}" title="#${c.cardId} ${esc(m.name)}">${thumb(c)}<span><strong>${esc(char(c.cardId))}</strong><small>${m.rarity || "?"}★ · ${esc(attrs[m.attr])}</small><small>Lv.${c.level} · 技能 ${c.skillLevel}</small>${c.isExcluded ? "<small>已排除</small>" : ""}</span></button>`;
     })
     .join(
       "",
@@ -594,7 +606,7 @@ function cardDialog(c: any, edit = false) {
   if (!m) throw Error("国服数据中没有这张卡牌");
   dialog(
     char(c.cardId) + "　#" + c.cardId,
-    `<div class="art">${thumb(c, true)}</div><h3>${esc(m.name)}　${m.rarity}★ · ${esc(attrs[m.attr])}</h3><p>${esc(m.skill)}　技能 Lv.${c.skillLevel}</p>${edit ? `<div class="grid">${num("level", "等级", c.level, 1, m.max + m.extra)}${num("skillLevel", "技能等级", c.skillLevel, 1, 5)}${num("masterRank", "突破", c.masterRank, 0, 4)}${num("episodeCount", "剧情", c.episodeCount, 0, m.episodes)}${m.extra ? check("isTrained", "已特训", c.isTrained) + check("hasTrainedArt", "特训卡面", c.hasTrainedArt) : ""}${check("isExcluded", "排除主队", c.isExcluded)}</div>` : `<p>等级 ${c.level}　突破 ${c.masterRank}　剧情 ${c.episodeCount}</p>`}`,
+    `<div class="art">${thumb(c, true)}</div><h3>${esc(m.name)}　${m.rarity}★ · ${esc(attrs[m.attr])}</h3><p>${esc(m.skill)}　技能 Lv.${c.skillLevel}</p>${edit ? `<div class="grid">${num("level", "等级", c.level, 1, m.max + m.extra)}${num("skillLevel", "技能等级", c.skillLevel, 1, 5)}${num("masterRank", "星光等级", c.masterRank, 0, 4)}${num("episodeCount", "剧情", c.episodeCount, 0, m.episodes)}${m.extra ? check("isTrained", "已特训", c.isTrained) + check("hasTrainedArt", "特训卡面", c.hasTrainedArt) : ""}${check("isExcluded", "排除主队", c.isExcluded)}</div>` : `<p>等级 ${c.level}　星光等级 ${c.masterRank}　剧情 ${c.episodeCount}</p>`}`,
     edit ? "card:" + c.cardId : undefined,
   );
 }
@@ -626,7 +638,7 @@ function game() {
  ]
    .map(([k, v]) => metric(v, fmt(Object.keys(d[k]).length)))
    .join("")}</div>
- ${row("当前版本", esc(d.cn) + "　<code>" + esc(d.version?.slice(0, 12)) + "</code>") + row("更新状态", esc(syncing ? "正在检查" : prefs.offline ? "离线模式" : lastSync || "已校验本地缓存")) + row("上次检查", d.checked ? time(d.checked) : "随附快照") + row("区域冲突", d.audited ? d.conflicts + " 张 · 采用国服数据" : "未取得对照数据")}
+ ${row("当前版本", `<span title="数据校验值 ${esc(d.version)}">${esc(d.cn)}</span>`) + row("更新状态", esc(syncing ? "正在检查" : prefs.offline ? "离线模式" : lastSync || "已校验本地缓存")) + row("上次检查", d.checked ? time(d.checked) : "随附快照") + row("区域差异", d.audited ? d.conflicts + " 张 · 采用国服数据" : "未取得对照数据")}
  ${d.issues.length ? `<details><summary>更新详情</summary><p>${esc(d.issues.join(" "))}</p></details>` : ""}</article>
  ${resourceBox()}`;
 }
@@ -634,20 +646,31 @@ function row(label: string, value: string) {
   return `<div class="row"><span>${label}</span><div>${value}</div></div>`;
 }
 function settings() {
-  return `<article><h2>常规</h2>${row("外观", select("theme", prefs.theme, { light: "浅色", dark: "深色", system: "跟随系统" }))}${row("启动时自动更新", check("auto", "启用", prefs.auto))}${row("离线模式", check("offline", "禁止网络访问", prefs.offline))}${row("按需加载卡图", check("art", "向 Bestdori 请求公开卡图", prefs.art))}</article>
+  return `<article><h2>常规</h2>${row("外观", select("theme", prefs.theme, { light: "浅色", dark: "深色", system: "跟随系统" }))}${row("启动时自动更新", check("auto", "启用", prefs.auto))}${row("离线模式", check("offline", "禁止网络访问", prefs.offline))}${row("按需加载卡图", check("art", "从 Bestdori 加载缺失图片", prefs.art))}</article>
  <article><h2>计算默认值</h2><form id="defaults" class="line">${num("limit", "搜索时限（秒）", prefs.limit, 1, 3600)}${num("rate", "PERFECT（%）", prefs.rate, 0, 100, 0.01)}<button class="primary">保存并应用</button></form></article>
- <article><h2>本地存储</h2>${row("保存目录", "<code>" + esc(location) + "</code>")}${row("历史记录上限", select("keep", prefs.keep, { 20: "20 条", 50: "50 条", 100: "100 条", 200: "200 条" }))}${row("开源许可", btn("license", "AGPL-3.0", Info))}</article>`;
+ <article><h2>本地存储</h2>${row("保存目录", `<code title="${esc(location)}">${esc(location)}</code>`)}${row("历史记录上限", select("keep", prefs.keep, { 20: "20 条", 50: "50 条", 100: "100 条", 200: "200 条" }))}${row("开源许可", btn("license", "AGPL-3.0", Info))}</article>`;
+}
+function historyValue(r: any) {
+  const best = r.result.best || r.result.bestSoFar;
+  switch (r.query.mode) {
+    case "power": return best ? "综合力 " + fmt(best.totalPower) : "";
+    case "score": return best ? "期望分 " + fmt(best.totalAverageScore ?? best.averageScore) : "";
+    case "pt": return best?.settlement ? fmt(best.settlement.eventPoint) + " Pt" : "";
+    case "control": return fmt(r.query.current) + " → " + fmt(r.query.target) + " Pt";
+    default: return "";
+  }
 }
 function historyPage() {
   if (record) {
     const p = record.query;
-    return `<header>${btn("back", "返回", ArrowLeft)}${btn("restore", "恢复参数", RotateCcw, "primary", working ? "disabled" : "")}</header><h3>${modes[p.mode]}　${esc(record.title)}　${time(record.when)}</h3><details><summary>计算参数</summary><pre>${esc(JSON.stringify(record.request, null, 2))}</pre><p>数据 ${esc(record.version)}　排除 ${esc(p.exclude || "无")}　区域道具 ${p.area === "none" ? "无" : "已拥有"}</p></details>${resultBox(record)}`;
+    const available = profiles.some((item) => item.id === record.profile);
+    return `<header>${btn("back", "返回", ArrowLeft)}${btn("restore", "恢复参数", RotateCcw, "primary", working || !available ? "disabled" : "")}</header><h3>历史结果 · ${modes[p.mode]}　${esc(record.title)}　${time(record.when)}</h3><p>${available ? "恢复参数后，按当前档案和游戏数据重新计算。" : "原档案已删除，仅可查看历史结果。"}</p><details><summary>当时的计算参数</summary><pre>${esc(JSON.stringify(record.request, null, 2))}</pre><p>数据 ${esc(record.version)}　排除 ${esc(p.exclude || "无")}　区域道具 ${p.area === "none" ? "无" : "已拥有"}</p></details>${resultBox(record)}`;
   }
   return historyRows.length
     ? historyRows
         .map(
           (r) =>
-            `<div class="hist"><button class="plain" data-act="open:${r.when}"><span><strong>${modes[r.query.mode]}　${esc(d.events[r.query.event]?.name || "")}</strong><small>${time(r.when)}　${esc(r.title)}</small></span><span>${decisions[r.result.decision]} ${icon(ChevronRight)}</span></button>${btn("delete:" + r.when, "", Trash2, "plain", 'aria-label="删除记录"')}</div>`,
+            `<div class="hist"><button class="plain" data-act="open:${r.when}"><span><strong>${modes[r.query.mode]}　${esc(d.events[r.query.event]?.name || "")}</strong><small>${time(r.when)}　${esc(r.title)}　${historyValue(r)}</small></span><span>${decisions[r.result.decision] || "状态未知"} ${icon(ChevronRight)}</span></button>${btn("delete:" + r.when, "", Trash2, "plain", 'aria-label="删除记录"')}</div>`,
         )
         .join("")
     : `<div class="empty">${icon(History, 30)}暂无计算记录</div>`;
@@ -657,8 +680,8 @@ async function sync(force = false, charts: string[] = [], offline = false) {
   if (syncing) return;
   syncing = true;
   if (d) {
-    shell();
     if (page === 2) render();
+    else shell();
   }
   try {
     d = await work("sync", {
@@ -678,8 +701,8 @@ async function sync(force = false, charts: string[] = [], offline = false) {
   } finally {
     syncing = false;
     if (d) {
-      shell();
       if (page === 2) render();
+      else shell();
     }
   }
 }
@@ -705,6 +728,11 @@ async function persist(p: any, v: any) {
     last = null;
   }
 }
+function uniqueTitle(name: string) {
+  let title = name, n = 2;
+  while (profiles.some((p) => p.title === title)) title = name + " (" + n++ + ")";
+  return title;
+}
 async function doImport(file: File) {
   if (file.size > 16777216) throw Error("档案超过 16 MiB");
   const v = await work("import", file);
@@ -712,9 +740,7 @@ async function doImport(file: File) {
   const p = {
     id: crypto.randomUUID(),
     raw: v.raw,
-    title: profiles.some((x) => x.title === title)
-      ? title + " (" + (profiles.length + 1) + ")"
-      : title,
+    title: uniqueTitle(title),
     source: v.raw.hhwx ? "HHWX" : "Bestdori",
   };
   await persist(p, v);
@@ -741,9 +767,10 @@ async function run() {
       if (prefs.offline) throw Error("离线缓存缺少该谱面，请联网加载");
       stage("获取谱面…");
 
-      if (cancelled) return;
-      for (const key of charts)
+      for (const key of charts) {
+        if (cancelled) return;
         if (!d.charts.includes(key)) await resource("charts", key);
+      }
       if (charts.some((k) => !d.charts.includes(k)))
         throw Error("谱面获取失败，请检查游戏数据");
     }
@@ -811,8 +838,8 @@ async function run() {
       });
     else notify(decisions[output.result.decision]);
   } catch (e) {
-    errorText = String(e).replace(/^(Error: )+/, "");
-    notify(errorText);
+    errorText = message(e);
+    if (page !== 0) notify(errorText);
   } finally {
     working = "";
     if (cancelled && !last) notify("已取消");
@@ -835,7 +862,7 @@ function pick(k: string) {
           ? ""
           : diffs
               .filter((_, i) => item.levels[i])
-              .map((x) => x[0].toUpperCase())
+              .map((x) => x[0].toUpperCase() + item.levels[diffs.indexOf(x)])
               .join(" "),
       item.start || 0,
     ])
@@ -855,12 +882,14 @@ function pick(k: string) {
   $("[name=find]").focus();
 }
 function filterPicker(v: string) {
+  v = v.trim().replace(/^#/, "").toLowerCase();
+  $(".picks").scrollTop = 0;
   $(".picks").innerHTML =
     picks
       .filter(([id, name, type]) =>
         (id + " " + name + " " + type)
           .toLowerCase()
-          .includes(v.trim().toLowerCase()),
+          .includes(v),
       )
       .sort(([a], [b]) => +(b === v) - +(a === v))
       .map(
@@ -869,6 +898,13 @@ function filterPicker(v: string) {
       )
       .join("") || "<p>没有匹配项</p>";
 }
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" || event.isComposing || event.target !== $('#modal [name="find"]')) return;
+  event.preventDefault();
+  const matches = $$(".picks button");
+  if (matches.length === 1 || matches[0]?.dataset.act === "take:" + ($('[name="find"]').value.trim().replace(/^#/, "")))
+    matches[0].click();
+});
 async function submit(key: string) {
   const [op, id, index] = key.split(":"),
     patch: Bag = {};
@@ -882,7 +918,7 @@ async function submit(key: string) {
           : el.value,
     ]),
   );
-  if (__P5_PREVIEW__ && op === "savePaste") {
+  if (op === "savePaste") {
     const draft = pasteDraft;
     if (!draft || draft.target !== active?.id)
       throw Error("当前档案已切换，请重新粘贴");
@@ -913,7 +949,7 @@ async function submit(key: string) {
       );
     }
     notify(update ? "已更新当前档案" : "已新建档案");
-  } else if (__P5_PREVIEW__ && op === "undoProfile") {
+  } else if (op === "undoProfile") {
     if (!active?.previous) throw Error("无可恢复版本");
     const { previous, ...profile } = active;
     await persist(
@@ -923,6 +959,8 @@ async function submit(key: string) {
     notify("已恢复更新前的档案");
   } else if (op === "rename") {
     if (!f.title.trim()) throw Error("名称不能为空");
+    if (profiles.some((p) => p.id !== active.id && p.title === f.title.trim()))
+      throw Error("已有同名档案，请换个名称");
     await persist({ ...active, title: f.title.trim() }, view);
   } else if (op === "remove") {
     await store(db, "profiles", (s) => s.delete(active.id), true);
@@ -993,7 +1031,7 @@ async function click(key: string) {
   if (op === "page") {
     if (!d) return;
     page = +id;
-    if (page === 2) void stats();
+    if (page === 2) void stats().catch(notify);
     record = null;
     render(true);
     return;
@@ -1076,6 +1114,12 @@ async function click(key: string) {
     cardDialog((record || last).cards[id]);
     return;
   }
+  if (op === "clearFilters") {
+    filters = {};
+    shown = 60;
+    render(true);
+    return;
+  }
   if (op === "tab") {
     tab = +id;
     render();
@@ -1110,7 +1154,6 @@ async function click(key: string) {
       $("dialog").close();
       break;
     case "paste":
-      if (!__P5_PREVIEW__) return;
       dialog(
         "粘贴 HHWX 档案",
         '<input id="pasteTarget" autocomplete="off" maxlength="0" placeholder="在 HHWX 点击导出，回到这里按 Ctrl+V" aria-label="粘贴档案">',
@@ -1118,7 +1161,6 @@ async function click(key: string) {
       $("#pasteTarget").focus();
       return;
     case "undoProfile":
-      if (!__P5_PREVIEW__) return;
       if (active?.previous)
         dialog(
           "恢复上次更新前的档案",
@@ -1146,7 +1188,7 @@ async function click(key: string) {
         "删除档案",
         "<p>删除本地副本 " +
           esc(active.title) +
-          "？原文件与计算记录会保留。</p>",
+          "？本地编辑和撤销备份将一并删除，原文件与历史结果保留。</p>",
         "remove",
         "删除",
       );
@@ -1232,11 +1274,14 @@ document.addEventListener("submit", (e) => {
     if (key)
       change(() => submit(key)).catch((e) => {
         const node = $("#modal");
+        if (!node) return;
         node.querySelector("p[role=alert]")?.remove();
         const p = document.createElement("p");
         p.role = "alert";
-        p.textContent = String(e);
-        node.append(p);
+        p.textContent = message(e);
+        node.querySelector("footer")?.before(p);
+        if (!p.isConnected) node.append(p);
+        p.scrollIntoView({ block: "nearest" });
       });
   }
   if (form.id === "defaults") {
@@ -1284,6 +1329,7 @@ document.addEventListener("input", (e) => {
       $(".results").innerHTML = "<h2>条件已变更，请重新计算</h2>";
     }
     errorText = "";
+    $("#calc + [role=alert]")?.remove();
     if (k === "limit")
       $("#advanced summary span").textContent = el.value + " 秒";
     if (el.tagName === "SELECT" || k === "split") render();
@@ -1310,12 +1356,17 @@ document.addEventListener("change", (e) => {
     return;
   }
   if (k === "profile" && (working || busy)) {
-    el.value = active.id;
+    el.value = active?.id || "";
     notify("请等待当前任务完成");
     return;
   }
   if (k === "profile") change(() => selectProfile(el.value)).catch(notify);
   if (page === 4 && el.closest("article") && !el.closest("form")) {
+    if (k === "keep" && Number(el.value) < historyRows.length &&
+        !window.confirm("下次计算将只保留最近 " + el.value + " 条记录，继续吗？")) {
+      el.value = String(prefs.keep);
+      return;
+    }
     prefs[k] = el.type === "checkbox" ? el.checked : el.value;
     remember();
     render();
@@ -1348,7 +1399,7 @@ async function init() {
   if (prefs.auto && !prefs.offline) await sync();
 }
 init().catch((e) => {
-  errorText = String(e);
+  errorText = message(e);
   notify(e);
   render();
 });
@@ -1401,8 +1452,11 @@ function updateProgress() {
   const el = $("#progress");
   if (!el) return;
   el.innerHTML = progress();
-  const total = $("#cached");
-  if (total) total.textContent = fmt(d.charts.length);
+  for (const button of $$('[data-act^="batch:"]'))
+    button.disabled = prefs.offline || ["running", "paused"].includes(batch.task?.status || "");
+  const pack = $('[data-act="pack"]');
+  if (pack) pack.disabled = busy || !!working || batch.task?.status === "running";
+
 }
 function progress() {
   const t = batch?.task,
@@ -1420,7 +1474,7 @@ function progress() {
     done: "已结束",
     cancelled: "已取消",
   };
-  return `<div class="row"><span>谱面 ${covered} / ${n} · ${fmt((100 * covered) / (n || 1))}%</span><small>图片 ${imageCount} 张　磁盘约 ${fmt(Math.round(usage / 104857.6) / 10)} MB　资源请求 ${network.requests} 次</small></div>${t ? `<div class="row"><span>${label[t.kind]} · ${status[t.status]}　${t.cursor} / ${t.keys.length}　失败 ${t.failed.length}</span><div class="flex">${t.status === "running" ? btn("task:pause", "暂停") : t.status === "paused" ? btn("task:resume", "继续") : ""}${["paused", "running"].includes(t.status) ? btn("task:cancel", "取消") : t.failed.length ? btn("task:retry", "重试失败项") : ""}</div></div><progress value="${t.cursor}" max="${t.keys.length}"></progress>${t.error ? `<small>${esc(t.error)}</small>` : ""}` : ""}`;
+  return `<div class="row"><span>谱面 ${covered} / ${n} · ${n && covered < n ? Math.floor(10000 * covered / n) / 100 : n ? 100 : 0}%</span><small>图片 ${imageCount} 张　磁盘约 ${fmt(Math.round(usage / 104857.6) / 10)} MB　资源请求 ${network.requests} 次</small></div>${t ? `<div class="row"><span>${label[t.kind]} · ${status[t.status]}　${t.cursor} / ${t.keys.length}　失败 ${t.failed.length}</span><div class="flex">${t.status === "running" ? btn("task:pause", "暂停") : t.status === "paused" ? btn("task:resume", "继续", null, "", prefs.offline ? "disabled" : "") : ""}${["paused", "running"].includes(t.status) ? btn("task:cancel", "取消") : t.failed.length ? btn("task:retry", "重试失败项", null, "", prefs.offline ? "disabled" : "") : ""}</div></div><progress value="${t.cursor}" max="${t.keys.length}"></progress>${t.error ? `<small role="alert">${t.error.includes("429") ? "请求过于频繁，请稍后继续" : "部分资源获取失败，请检查网络后重试"}</small>` : ""}` : ""}`;
 }
 function optional(k: string, label: string, value: any, max = 99) {
   return field(
@@ -1434,11 +1488,13 @@ function optional(k: string, label: string, value: any, max = 99) {
   );
 }
 function resourceBox() {
-  return `<article><header><h2>资源缓存</h2><div class="flex"><input hidden type="file" id="pack" accept=".gbpcharts">${btn("pack", "导入谱面包")}${btn("charts", "查看谱面", Music2)}</div></header><div id="progress">${progress()}</div>
- <div class="line">${optional("fromLv", "最低等级", "")}${optional("toLv", "最高等级", "")}${btn("batch:charts", "下载缺失谱面", Download, "", prefs.offline ? "disabled" : "")}${btn("batch:refresh", "检查已有谱面", RefreshCw, "", prefs.offline ? "disabled" : "")}</div>
- <p>留空覆盖全曲库。下载任务重启后可继续。</p>
+  const locked = prefs.offline || ["running", "paused"].includes(batch.task?.status || "");
+  const disabled = locked ? "disabled" : "";
+  return `<article><header><h2>资源缓存</h2><div class="flex"><input hidden type="file" id="pack" accept=".gbpcharts">${btn("pack", "导入谱面包", null, "", busy || working || batch.task?.status === "running" ? "disabled" : "")}${btn("charts", "查看谱面", Music2)}</div></header><div id="progress">${progress()}</div>
+ <div class="line">${optional("fromLv", "最低等级", "")}${optional("toLv", "最高等级", "")}${btn("batch:charts", "下载缺失谱面", Download, "", disabled)}${btn("batch:refresh", "检查已有谱面", RefreshCw, "", disabled)}</div>
+ <p>${prefs.offline ? "离线模式下仅使用本地缓存，可导入谱面包。" : "等级留空表示全曲库，未完成的下载可在重启后继续。"}</p>
  <details><summary>${icon(Picture)}批量卡图 ${icon(ChevronDown)}</summary>
- <div class="line">${choice("artRange", "卡牌范围", "owned", { owned: "当前档案", all: "国服全部" })}${btn("batch:thumb", "补全缩略图")}${btn("batch:full", "补全卡面")}${btn("clean", "清理图片", Trash2)}</div></details></article>`;
+ <div class="line">${choice("artRange", "卡牌范围", "owned", { owned: "当前档案", all: "国服全部" })}${btn("batch:thumb", "补全缩略图", null, "", disabled)}${btn("batch:full", "补全卡面", null, "", disabled)}${btn("clean", "清理图片", Trash2)}</div></details></article>`;
 }
 async function startBatch(kind: string) {
   if (prefs.offline) throw Error("请先关闭离线模式");
@@ -1452,9 +1508,10 @@ async function startBatch(kind: string) {
       .filter(
         (r) =>
           inRange(r.level, lo.value, hi.value) &&
-          (kind === "refresh" ? have.has(r.key) : true),
+          (kind === "refresh" ? have.has(r.key) : !have.has(r.key)),
       )
       .map((r) => r.key);
+    if (!keys.length) throw Error(kind === "refresh" ? "该范围暂无已缓存谱面" : "该范围没有缺失的谱面");
     await batch.start(kind, keys);
   } else {
     const all = $("[name=artRange]").value === "all";
@@ -1540,13 +1597,13 @@ function duration(ms: number) {
   );
 }
 
-declare const __P5_PREVIEW__: boolean;
+declare const __APP_VERSION__: string;
 // Only handle deliberate paste events in the library. Never poll the system clipboard.
 let pasteDraft: { target?: string; fresh: any; update: boolean } | undefined;
-if (__P5_PREVIEW__) $("dialog").addEventListener("close", () => {
+$("dialog").addEventListener("close", () => {
   if (!$("dialog").open) pasteDraft = undefined;
 });
-if (__P5_PREVIEW__) document.addEventListener("paste", (event) => {
+document.addEventListener("paste", (event) => {
   if (page !== 1 || !d) return;
   const modal = $("dialog");
   const waiting = modal.open && !!$("#pasteTarget");
@@ -1563,7 +1620,8 @@ if (__P5_PREVIEW__) document.addEventListener("paste", (event) => {
   }
   const text = event.clipboardData?.getData("text/plain") || "";
   if (!text || text.length > 4194304 || !text.trimStart().startsWith("{")) {
-    notify("请粘贴 HHWX 导出的 JSON（最多 4M 字符）");
+    if (waiting) dialog("粘贴失败", "<p role=alert>请复制完整的 HHWX 国服档案（最多 4M 字符）</p>");
+    else notify("请粘贴 HHWX 导出的 JSON（最多 4M 字符）");
     return;
   }
   const target = active?.id;
@@ -1585,10 +1643,7 @@ if (__P5_PREVIEW__) document.addEventListener("paste", (event) => {
     const update = !!delta && !delta.reason;
     pasteDraft = { target, fresh, update };
     const name = fresh.raw.name.trim() || "HHWX";
-    let title = name,
-      n = 2;
-    while (profiles.some((p) => p.title === title))
-      title = name + " (" + n++ + ")";
+    const title = uniqueTitle(name);
     const label = `<p>${esc(name)} · ${fresh.cards.length} 张卡牌</p>`;
     dialog(
       update ? "更新「" + esc(active.title) + "」" : "新建 HHWX 档案",

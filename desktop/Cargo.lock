@@ -1218,7 +1218,7 @@ dependencies = [
 
 [[package]]
 name = "gbp-desktop"
-version = "0.4.0"
+version = "0.4.2"
 dependencies = [
  "base64 0.23.1",
  "gbp-team",
@@ -1228,6 +1228,7 @@ dependencies = [
  "tauri",
  "tauri-build",
  "tauri-plugin-single-instance",
+ "windows",
 ]
 
 [[package]]

@@ -1,6 +1,6 @@
 [package]
 name="gbp-desktop"
-version="0.4.0"
+version="0.4.2"
 edition="2024"
 license="AGPL-3.0-only"
 publish=false
@@ -17,6 +17,9 @@ gbp-team={path=".."}
 reqwest={version="0.12",default-features=false,features=["native-tls","system-proxy"]}
 rfd="0.15"
 base64="0.23"
+[target.'cfg(windows)'.dependencies]
+windows={version="0.62.2",features=["Win32_System_LibraryLoader","Win32_UI_WindowsAndMessaging"]}
+
 [profile.release]
 opt-level=2
 strip=true

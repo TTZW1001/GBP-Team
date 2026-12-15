@@ -41,7 +41,7 @@ def launch(t,again=False):
             act('take:'+str(id))
         try:
             p.wait_for_selector('#calc',timeout=10000)
-            if '--preview' in sys.argv:
+            if '--profiles' in sys.argv:
                 from profiles_qa import exercise
                 exercise(p,act,name,event,capture,proc,again,real,root)
                 return
@@ -95,6 +95,10 @@ def launch(t,again=False):
             act('page:1');capture('library')
             print('images',p.locator('img.loaded').count(),flush=True)
             p.wait_for_selector('img.loaded')
+            name('search').fill('no-such-card')
+            expect(p.locator('.cards button')).to_have_count(0)
+            act('clearFilters')
+            expect(p.locator('.cards button')).to_have_count(7)
             act('card:1');p.wait_for_selector('dialog img.loaded',timeout=20000)
             name('skillLevel').fill('2');p.locator('dialog .primary').click();p.wait_for_selector('dialog',state='hidden')
             act('card:1');assert name('skillLevel').input_value()=='2';act('close')
@@ -121,7 +125,9 @@ def launch(t,again=False):
             name('profile').select_option(label='library')
             p.wait_for_selector('[data-act="card:1"]')
             act('page:3');capture('history')
-            p.locator('.hist button').first.click();act('restore')
+            p.locator('.hist button').first.click()
+            assert '历史结果' in p.locator('main').inner_text()
+            act('restore')
             assert name('target').input_value()=='10252'
             act('page:3')
             p.locator('.hist button[aria-label]').first.click()

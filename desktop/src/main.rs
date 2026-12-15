@@ -190,12 +190,25 @@ fn root(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
         .parent()
         .unwrap()
         .to_owned();
+    storage_root(&dir, || app.path().app_local_data_dir().map_err(|e| e.to_string()))
+}
+
+fn storage_root(
+    dir: &std::path::Path,
+    standard: impl FnOnce() -> Result<std::path::PathBuf, String>,
+) -> Result<std::path::PathBuf, String> {
     if dir.join("portable.flag").exists() {
         Ok(dir.join("UserData"))
     } else {
-        app.path().app_local_data_dir().map_err(|e| e.to_string())
+        standard()
     }
 }
+// Keep the normal minimum unless the available logical work area is smaller.
+fn window_bounds(saved: f64, minimum: f64, available: f64) -> (f64, f64) {
+    let min = minimum.min(available);
+    (saved.clamp(min, available), min)
+}
+
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
@@ -222,16 +235,42 @@ fn main() {
                 .ok()
                 .and_then(|raw| serde_json::from_slice::<(f64, f64, bool)>(&raw).ok())
                 .unwrap_or((1140., 780., false));
-            let (mut width, mut height) = (w, h);
+            let (mut available_w, mut available_h) = (f64::MAX, f64::MAX);
             if let Some(m) = app.primary_monitor()? {
                 let space = m.work_area().size.to_logical::<f64>(m.scale_factor());
-                width = w.min(space.width);
-                height = h.min(space.height - 42.);
+                available_w = (space.width - 16.).max(1.);
+                available_h = (space.height - 42.).max(1.);
             }
+            let (width, min_width) = window_bounds(w, 900., available_w);
+            let (height, min_height) = window_bounds(h, 610., available_h);
             builder = builder
-                .inner_size(width.max(900.), height.max(610.))
+                .min_inner_size(min_width, min_height)
+                .inner_size(width, height)
                 .maximized(max);
-            builder.build()?;
+            let window = builder.build()?;
+            #[cfg(windows)]
+            {
+                use windows::Win32::{
+                    Foundation::{LPARAM, WPARAM},
+                    System::LibraryLoader::GetModuleHandleW,
+                    UI::WindowsAndMessaging::{
+                        ICON_BIG, IDI_APPLICATION, LoadIconW, SendMessageW, WM_SETICON,
+                    },
+                };
+                let hwnd = window.hwnd()?;
+                // SAFETY: setup owns this live HWND. Tauri embeds the application icon
+                // at IDI_APPLICATION. LoadIconW returns a shared process-lifetime handle.
+                unsafe {
+                    let module = GetModuleHandleW(None)?;
+                    let icon = LoadIconW(Some(module.into()), IDI_APPLICATION)?;
+                    SendMessageW(
+                        hwnd,
+                        WM_SETICON,
+                        Some(WPARAM(ICON_BIG as usize)),
+                        Some(LPARAM(icon.0 as isize)),
+                    );
+                }
+            }
             Ok(())
         })
         .on_window_event(|window, event| {
@@ -287,6 +326,26 @@ fn main() {
 }
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn portable_data_never_uses_standard_storage() {
+        let dir = std::env::temp_dir().join(format!("gbp-storage-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let standard = dir.join("appdata");
+        assert_eq!(super::storage_root(&dir, || Ok(standard.clone())).unwrap(), standard);
+        let flag = dir.join("portable.flag");
+        std::fs::write(&flag, []).unwrap();
+        assert_eq!(super::storage_root(&dir, || unreachable!()).unwrap(), dir.join("UserData"));
+        std::fs::remove_file(flag).unwrap();
+        std::fs::remove_dir(dir).unwrap();
+    }
+
+    #[test]
+    fn window_fits_scaled_work_area() {
+        assert_eq!(super::window_bounds(780., 610., 438.), (438., 438.));
+        assert_eq!(super::window_bounds(300., 610., 900.), (610., 610.));
+        assert_eq!(super::window_bounds(1140., 900., 1280.), (1140., 900.));
+    }
+
     #[test]
     fn allowlist() {
         assert!(super::public_path(

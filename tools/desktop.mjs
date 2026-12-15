@@ -15,7 +15,7 @@ await build({
   minify: true,
   platform: "browser",
   target: "es2022",
-  define: { Buffer: "undefined", __P5_PREVIEW__: String(process.argv.includes("--preview")) },
+  define: { Buffer: "undefined", __APP_VERSION__: JSON.stringify(JSON.parse(readFileSync("desktop/tauri.conf.json", "utf8")).version) },
   outdir: dir,
   alias: Object.fromEntries(
     ["fs", "path", "crypto", "util"].map((k) => [

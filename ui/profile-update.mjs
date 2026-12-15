@@ -27,16 +27,20 @@ export function compareGrowth(old, incoming) {
       "isTrained",
       "episodeCount",
     ];
-    if (fields.some((k) => +next[k] < +c[k])) reason = "卡牌养成数值下降";
+    if (fields.some((k) => next[k] == null || !Number.isFinite(+next[k])))
+      reason = "卡牌养成数据缺失";
+    else if (fields.some((k) => +next[k] < +c[k])) reason = "卡牌养成数值下降";
     if ([...fields, "hasTrainedArt"].some((k) => next[k] !== c[k])) changed++;
   }
   const count = (before, after, id, keys) => {
     const prior = index(before, id);
     const current = index(after, id);
+    if (prior.size !== before.length || current.size !== after.length)
+      reason = "道具或角色养成数据重复";
     let n = 0;
     for (const [key, b] of prior) {
       const a = current.get(key);
-      if (!a || keys.some((k) => a[k] < b[k]))
+      if (!a || keys.some((k) => !Number.isFinite(a[k]) || a[k] < b[k]))
         reason = "道具或角色养成缺失或下降";
     }
     for (const [key, a] of current)

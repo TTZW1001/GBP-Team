@@ -27,6 +27,9 @@ const fixture = () => ({
 });
 for (const [why, change] of Object.entries({
   missing: (v) => v.cards.pop(),
+  missingSkill: (v) => delete v.cards[0].skillLevel,
+  missingBonus: (v) => delete v.bonus[0].visual,
+  duplicateGrowth: (v) => v.pot.push({ ...v.pot[0] }),
   stale: (v) => v.cards[0].level--,
   mismatched: (v) => v.cards[1].createdAt++,
   unbound: (v) => v.cards.forEach((c) => delete c.createdAt),
