@@ -6,7 +6,7 @@
 
 ## 启动
 
-构建后在 `release` 下打开 `GBP-Team/GBP-Team.exe` 或 `GBP-Team-Portable/GBP-Team.exe`。收到便携 ZIP 时先完整解压到可写目录，再启动 GBP-Team.exe。需要 Windows x64 和 WebView2 Runtime。运行时无需 Node.js、Rust 或游戏登录。标准版与便携版共用单实例，切换前请退出当前程序。
+构建后在 `release` 下运行 `GBP-Team-v0.4.2-win64-setup.exe`，或使用 `GBP-Team-v0.4.2-win64-portable.zip`。详见[安装、升级与数据保留](docs/windows.md)。收到便携 ZIP 时先完整解压到可写目录，再启动 GBP-Team.exe。需要 Windows x64 和 WebView2 Runtime。运行时无需 Node.js、Rust 或游戏登录。标准版与便携版共用单实例，切换前请退出当前程序。
 
 1. 首次打开进入配队计算。点击「导入档案」，选择国服 HHWX 或 Bestdori JSON（server 3、compression 2）。也可以在「个人卡库」按 Ctrl+V 比较 HHWX 导出档案，确认后更新或新建。原文件不随本地编辑修改。
 2. 选择综合力、演出得分、活动 Pt 或精确控分。点活动、歌曲选择框可搜索名称或编号。高级设置可调整搜索秒数、判定率、道具和排除的主队卡牌 ID。点击卡图可查看卡牌详情。
@@ -46,7 +46,7 @@ pwsh -File verify.ps1
 
 准备脚本从 HHWX 下载国服公共表和三张测试谱面。`-Tests` 额外获取 Bestdori 公开卡表和固定版本的 HHWX WASM 对照，按上游 Git 对象校验。只构建时可省略此开关和最后一步。下载结果及生成的快照仅存在 `data/`，重复使用时验证摘要。若上游变更，先在新的工作副本核对版本及测试基线。仓库不包含运行缓存、工具链或构建产物。
 
-`build.ps1` 构建标准版和便携包。`build.ps1 -LocalIcon <PNG路径>` 用本地图片生成多尺寸 ICO，单独输出到 `release/local-only`，仅供本人体验。两种构建共用编译中间目录，请勿直接分发中间产物。`verify.ps1` 在桌面前端构建后执行 Rust、类型检查和 Node 回归。用 `node tools/cli.mjs run examples/library.json examples/power.json --offline` 验证合成档案。可选桌面测试需 Python 的 Playwright 和 psutil，运行 `python -B tools/desktop-qa.py` 或加 `--routes`、`--profiles` 分别验证下载与档案更新。测试使用独立数据目录，可能联网获取公共资源。
+`build.ps1` 构建当前用户 NSIS 安装包和便携 ZIP。首次构建可能联网下载 Tauri 的 NSIS 工具。`build.ps1 -LocalIcon <PNG路径>` 用本地图片生成多尺寸 ICO，单独输出到 `release/local-only`，仅供本人体验。两种构建共用编译中间目录，请勿直接分发中间产物。`verify.ps1` 在桌面前端构建后执行 Rust、类型检查和 Node 回归。用 `node tools/cli.mjs run examples/library.json examples/power.json --offline` 验证合成档案。可选桌面测试需 Python 的 Playwright 和 psutil，运行 `python -B tools/desktop-qa.py` 或加 `--routes`、`--profiles` 分别验证下载与档案更新。测试使用独立数据目录，可能联网获取公共资源。
 
 ## 许可
 
