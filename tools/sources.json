@@ -1,0 +1,12 @@
+{
+  "hh-charts-1-expert": "https://hhwx.org/api/bandori/charts/1/expert",
+  "hh-charts-2-expert": "https://hhwx.org/api/bandori/charts/2/expert",
+  "hh-master-music": "https://hhwx.org/api/bandori/master/music",
+  "hh-master-areaItems": "https://hhwx.org/api/bandori/master/areaItems",
+  "bd-cards-all.5": "https://bestdori.com/api/cards/all.5.json",
+  "hh-master-events": "https://hhwx.org/api/bandori/master/events",
+  "hh-master-skills": "https://hhwx.org/api/bandori/master/skills",
+  "hh-master-characters-main": "https://hhwx.org/api/bandori/master/characters/main",
+  "hh-charts-3-expert": "https://hhwx.org/api/bandori/charts/3/expert",
+  "hh-master-cards": "https://hhwx.org/api/bandori/master/cards"
+}

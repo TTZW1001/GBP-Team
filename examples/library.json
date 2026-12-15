@@ -1,0 +1,43 @@
+{
+  "name": "Fixed foundation fixture",
+  "server": 3,
+  "compression": "2",
+  "data": {
+    "cards": {
+      "ids": "AQAFAAkADQARABUAGQA=",
+      "levels": [7, 1],
+      "masters": [7, 0],
+      "skills": [7, 0],
+      "eps": [7, 0],
+      "trains": [7, 0],
+      "arts": [7, 0],
+      "excludes": [7, 0]
+    },
+    "items": {
+      "PoppinParty": [1, 1, 6, null],
+      "potentials": [1, 22]
+    }
+  },
+  "hhwx": {
+    "format": "hhwx-profile-v1",
+    "characterPotentials": {
+      "ids": "AQA=",
+      "performance": [1, 10],
+      "technique": [1, 20],
+      "visual": [1, 30]
+    },
+    "characterMissionBonuses": {
+      "ids": "AQA=",
+      "collection": {
+        "performance": [1, 0],
+        "technique": [1, 0],
+        "visual": [1, 0]
+      },
+      "training": {
+        "performance": [1, 1],
+        "technique": [1, 2],
+        "visual": [1, 3]
+      }
+    }
+  }
+}

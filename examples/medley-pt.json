@@ -1,0 +1,10 @@
+{
+  "objective": "pt",
+  "boost": 3,
+  "eventId": 323,
+  "songs": [
+    { "songId": 1, "difficulty": "expert" },
+    { "songId": 2, "difficulty": "expert" },
+    { "songId": 3, "difficulty": "expert" }
+  ]
+}

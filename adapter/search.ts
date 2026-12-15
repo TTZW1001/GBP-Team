@@ -1,0 +1,332 @@
+import { calculateMedleyEventPoint } from "@/lib/bandori/medley-foundation/event-point";
+import { decodeMedleyProfile } from "./upstream";
+import {
+  buildMedleySearchInput,
+  buildSearchRoster,
+  buildSingleSearchInput,
+  createEventPointOptions,
+  getEventPointFormula,
+  resolveBandoriTeamSearchEventMode,
+  toBandoriEventSummary,
+} from "./upstream";
+import type { Library, catalog } from "./library";
+import type { SingleSettings } from "@/lib/bandori/team-builder/single-source";
+
+type Song = {
+  songId: number;
+  difficulty: "easy" | "normal" | "hard" | "expert" | "special";
+};
+export type Request = {
+  objective: "score" | "pt" | "power" | "control";
+  eventId?: number;
+  liveType?: "free" | "multi" | "versus" | "challenge";
+  song?: Song;
+  songs?: Song[];
+  perfectRate?: string;
+  timeoutMs?: number;
+  boost?: 0 | 1 | 2 | 3;
+  cp?: 200 | 400 | 800 | 1600;
+  placement?: number;
+  festivalResult?: "win" | "lose";
+  encoreSkillSource?: SingleSettings["encoreSkillSource"];
+  otherPlayerSkills?: SingleSettings["otherPlayerSkills"];
+  otherPlayersAveragePower?: number;
+  currentPt?: number;
+  targetPt?: number;
+  finishOnly?: boolean;
+  autoRemaining?: number;
+  allowAutoFinishBoost?: boolean;
+};
+function integer(value: unknown, label: string, max = Number.MAX_SAFE_INTEGER) {
+  if (
+    typeof value !== "number" ||
+    !Number.isSafeInteger(value) ||
+    value < 0 ||
+    value > max
+  )
+    throw Error("Invalid " + label);
+  return value;
+}
+const supported = [
+  "story",
+  "challenge",
+  "live_try",
+  "mission_live",
+  "festival",
+  "versus",
+  "medley",
+];
+export function prepare(
+  data: ReturnType<typeof catalog>,
+  library: Library,
+  r: Request,
+) {
+  const { objective, eventId } = r;
+  if (library.version !== 1 || library.payload.bestdoriProfile.server !== 3)
+    throw Error("Unsupported library");
+  if (r.cp !== undefined && r.liveType !== "challenge")
+    throw Error("CP requires challenge live");
+  if (r.liveType === "challenge" && r.boost !== undefined)
+    throw Error("CP live cannot use boosts");
+  if (!["power", "score", "pt", "control"].includes(objective))
+    throw Error("Unknown objective");
+  if (
+    eventId !== undefined &&
+    !supported.includes(data.events[integer(eventId, "eventId")]?.eventType)
+  )
+    throw Error("Unknown CN event");
+  const event =
+    eventId === undefined
+      ? null
+      : toBandoriEventSummary(String(eventId), data.events[eventId]);
+  if (
+    event &&
+    (!event.timeline.cn.startAt || !supported.includes(event.eventType))
+  )
+    throw Error("Unknown or unavailable CN event");
+  const type = event?.eventType ?? "none",
+    vs = type === "versus" || type === "festival",
+    medley = type === "medley";
+  const live = r.liveType ?? (vs ? "versus" : "free");
+  const control = objective === "control",
+    points = objective === "pt";
+  if (control && r.boost !== undefined)
+    throw Error("Use finishOnly and allowAutoFinishBoost to control boosts");
+  if ((control || points) && !event) throw Error("Event required");
+  if (!["free", "multi", "versus", "challenge"].includes(live))
+    throw Error("Unknown live type");
+  if (
+    vs !== (live === "versus") ||
+    (live === "challenge" && type !== "challenge") ||
+    (medley && live !== "free")
+  )
+    throw Error("Unsupported live type");
+  if (control && ["multi", "challenge"].includes(live))
+    throw Error("Control unsupported for multi/CP");
+  if (medley && control && r.songs)
+    throw Error(
+      "Full medley control unsupported; explicitly supply first song only",
+    );
+  if (points && live === "challenge" && r.cp === 1600)
+    throw Error("1600 CP not confirmed for CN");
+  if (
+    r.encoreSkillSource !== undefined &&
+    (live !== "multi" ||
+      !["self", "other1", "other2", "other3", "other4"].includes(
+        r.encoreSkillSource,
+      ))
+  )
+    throw Error("Invalid encore source");
+  if (
+    live === "multi" &&
+    objective !== "power" &&
+    (!r.otherPlayerSkills ||
+      r.otherPlayerSkills.length !== 4 ||
+      !Number.isSafeInteger(r.otherPlayersAveragePower))
+  )
+    throw Error("Four skills and average power required");
+  if (live === "challenge" && points && ![200, 400, 800, 1600].includes(r.cp!))
+    throw Error("Specify CP cost");
+  if (points && vs && ![1, 2, 3, 4, 5].includes(r.placement!))
+    throw Error("Specify placement");
+  if (
+    points &&
+    type === "festival" &&
+    !["win", "lose"].includes(r.festivalResult!)
+  )
+    throw Error("Specify festival result");
+  if (control && type === "versus" && ![4, 5].includes(r.placement!))
+    throw Error("Control requires placement 4 or 5");
+  if (
+    control &&
+    type === "festival" &&
+    ((r.placement ?? 5) !== 5 || (r.festivalResult ?? "lose") !== "lose")
+  )
+    throw Error("Festival control: loss in fifth only");
+  if (control && vs && (r.autoRemaining || r.allowAutoFinishBoost))
+    throw Error("AUTO unavailable");
+  integer(r.boost ?? 0, "boost", 3);
+  const formula = getEventPointFormula(event, 3);
+  const settings: SingleSettings = {
+    eventType: type as SingleSettings["eventType"],
+    liveType: live,
+    eventFormula: formula,
+    target: (points || control) && !vs && !medley ? "eventPoint" : "score",
+    resultLimit: 1,
+    liveBoostCount: r.boost ?? 0,
+    challengeCpCost: r.cp,
+    encoreSkillSource: r.encoreSkillSource,
+    otherPlayerSkills: r.otherPlayerSkills,
+    otherPlayersAveragePower: r.otherPlayersAveragePower,
+  };
+  const { cardsById, charactersById, skillsById, areaItemsById, songsById } =
+    data;
+  for (const item of decodeMedleyProfile(library.payload).areaItems) {
+    if (item.level > areaItemsById[item.areaItemId]?.level?.[3])
+      throw Error("Area level exceeds CN master");
+  }
+  const source = {
+    profilePayload: library.payload,
+    cardsById,
+    charactersById,
+    skillsById,
+    areaItemsById,
+    songsById,
+    eventBonus: event?.bonus ?? null,
+    perfectRatePercentText: r.perfectRate ?? "100",
+  };
+  const song = (s?: Song) => {
+    if (!s || !songsById[integer(s.songId, "songId")]?.publishedAt?.[3])
+      throw Error("Missing CN song");
+    const chart = data.charts[s.songId + "/" + s.difficulty];
+    if (!chart) throw Error("Chart not cached");
+    return { songIdText: String(s.songId), difficulty: s.difficulty, chart };
+  };
+  const job = (mode: string, input: any) => ({
+    version: 1,
+    mode,
+    timeoutMs: integer(r.timeoutMs ?? 30000, "timeoutMs"),
+    input,
+  });
+  if (objective === "power") {
+    if (
+      resolveBandoriTeamSearchEventMode(settings.eventType, live) !==
+      "parameterPower"
+    )
+      source.eventBonus = null;
+    const { cards, areaItems, areaConfigurations } = buildSearchRoster(
+      source,
+      "roster",
+    );
+    return job("power", { cards, areaItems, areaConfigurations });
+  }
+  if (medley && !control) {
+    if (r.songs?.length !== 3) throw Error("Medley requires three songs");
+    return job(
+      "medley",
+      buildMedleySearchInput({
+        ...source,
+        schemaVersion: "hhwx-medley-search-source-v1",
+        songs: r.songs.map(song),
+      }),
+    );
+  }
+  const { input } = buildSingleSearchInput({
+    ...source,
+    song: song(r.song),
+    settings,
+    scoreControl: control,
+  });
+  if (!control) return job(settings.target === "score" ? "score" : "pt", input);
+  return job("control", {
+    single: input,
+    currentPt: integer(r.currentPt, "currentPt"),
+    targetPt: integer(r.targetPt, "targetPt"),
+    finishOnly: r.finishOnly ?? false,
+    allowAutoFinishBoost: r.allowAutoFinishBoost ?? false,
+    autoRemaining: integer(r.autoRemaining ?? 0, "autoRemaining", 100),
+    server: "cn",
+    versusFormula: type === "versus" ? formula : null,
+    versusPlacement: type === "versus" ? r.placement : undefined,
+    festivalFormula: type === "festival" ? formula : undefined,
+    medleyFirstSong: medley,
+  });
+}
+
+export function present(
+  data: ReturnType<typeof catalog>,
+  r: Request,
+  job: ReturnType<typeof prepare>,
+  out: any,
+) {
+  const event =
+    r.eventId === undefined
+      ? null
+      : toBandoriEventSummary(String(r.eventId), data.events[r.eventId]);
+  const formula = getEventPointFormula(event, 3);
+  const input = job.input.single ?? job.input;
+  const ids = (list: number[]) => list.map((i) => input.cards[i].masterCardId);
+  function annotate(s: any) {
+    if (!s) return;
+    s.areaItemIds =
+      input.areaConfigurations[s.configurationIndex]?.selectedAreaItemIds ??
+      s.selectedAreaItemIds;
+    if (s.teams) {
+      if (r.objective === "pt") {
+        const boost = r.boost ?? 0;
+        s.settlement = {
+          boostPerSong: boost,
+          totalBoost: 3 * boost,
+          eventPoint: calculateMedleyEventPoint(s.totalAverageScore, boost),
+        };
+      }
+      for (const team of s.teams) team.cardIds = ids(team.memberInstanceIds);
+      return;
+    }
+    s.cardIds = ids(s.memberInstanceIds);
+    if (s.supportInstanceIds) s.supportCardIds = ids(s.supportInstanceIds);
+    if (r.objective === "pt") {
+      const options = createEventPointOptions(
+        s.averageScore,
+        s.eventPointBase,
+        {
+          eventType: event!.eventType as SingleSettings["eventType"],
+          liveType: r.liveType ?? "free",
+          eventFormula: formula,
+          liveBoostCount: r.boost ?? 0,
+          challengeCpCost: r.cp,
+        },
+      );
+      const selected = options.options.find((o) =>
+        o.placement === undefined
+          ? o.key === options.defaultKey
+          : o.placement === r.placement &&
+            o.liveBoostCount === (r.boost ?? 0) &&
+            (!o.festivalResult || o.festivalResult === r.festivalResult),
+      );
+      if (!selected) throw Error("Missing event conversion");
+      s.settlement = selected;
+    }
+  }
+  annotate(out.best);
+  annotate(out.bestSoFar);
+  for (const segment of out.segments ?? []) annotate(segment);
+  const { discovered, ...result } = out;
+  return {
+    objective: r.objective,
+    assumptions: {
+      liveType:
+        r.liveType ??
+        (event && ["versus", "festival"].includes(event.eventType)
+          ? "versus"
+          : "free"),
+      perfectRate:
+        r.objective === "power" ? undefined : (r.perfectRate ?? "100"),
+      placement:
+        r.placement ??
+        (event?.eventType === "festival" && r.objective === "control"
+          ? 5
+          : undefined),
+      festivalResult:
+        r.festivalResult ??
+        (event?.eventType === "festival" && r.objective === "control"
+          ? "lose"
+          : undefined),
+      medleyFirstSong: job.input.medleyFirstSong,
+      encoreSkillSource:
+        r.liveType === "multi" ? (r.encoreSkillSource ?? "self") : undefined,
+    },
+    eventType: event?.eventType ?? "none",
+    formula:
+      event?.eventType === "medley"
+        ? r.objective === "control"
+          ? "firstSong"
+          : "threeSongs"
+        : event
+          ? formula + 1
+          : null,
+    validation: "model_only",
+    mode: job.mode,
+    ...result,
+  };
+}

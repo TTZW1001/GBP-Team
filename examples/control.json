@@ -1,0 +1,8 @@
+{
+  "objective": "control",
+  "eventId": 330,
+  "song": { "songId": 1, "difficulty": "expert" },
+  "currentPt": 10000,
+  "targetPt": 10252,
+  "finishOnly": true
+}

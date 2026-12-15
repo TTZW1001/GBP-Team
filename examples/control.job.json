@@ -1,0 +1,3267 @@
+{
+  "version": 1,
+  "mode": "control",
+  "timeoutMs": 30000,
+  "input": {
+    "single": {
+      "schemaVersion": "hhwx-single-search-input-v1",
+      "scoringRulesVersion": "hhwx-single-medley-foundation-v8",
+      "perfectRate": {
+        "numerator": 1,
+        "decimalScale": 0
+      },
+      "cards": [
+        {
+          "instanceId": 0,
+          "masterCardId": 1,
+          "characterId": 1,
+          "bandId": 1,
+          "attribute": "pure",
+          "isExcluded": false,
+          "characterParameter": [
+            672,
+            879,
+            1279
+          ],
+          "eventParameter": [
+            0,
+            0,
+            0
+          ],
+          "skillContexts": {
+            "mixed": {
+              "masterSkillId": 1,
+              "skillLevel": 1,
+              "durationSeconds": 5,
+              "behavior": {
+                "kind": "score",
+                "scoreUpPercent": 10
+              },
+              "isRateUpWithPerfect": false
+            },
+            "sameBand": {
+              "masterSkillId": 1,
+              "skillLevel": 1,
+              "durationSeconds": 5,
+              "behavior": {
+                "kind": "score",
+                "scoreUpPercent": 10
+              },
+              "isRateUpWithPerfect": false
+            },
+            "sameAttribute": {
+              "masterSkillId": 1,
+              "skillLevel": 1,
+              "durationSeconds": 5,
+              "behavior": {
+                "kind": "score",
+                "scoreUpPercent": 10
+              },
+              "isRateUpWithPerfect": false
+            },
+            "sameBandAndAttribute": {
+              "masterSkillId": 1,
+              "skillLevel": 1,
+              "durationSeconds": 5,
+              "behavior": {
+                "kind": "score",
+                "scoreUpPercent": 10
+              },
+              "isRateUpWithPerfect": false
+            }
+          }
+        },
+        {
+          "instanceId": 1,
+          "masterCardId": 5,
+          "characterId": 2,
+          "bandId": 1,
+          "attribute": "cool",
+          "isExcluded": false,
+          "characterParameter": [
+            954,
+            1146,
+            804
+          ],
+          "eventParameter": [
+            0,
+            0,
+            0
+          ],
+          "skillContexts": {
+            "mixed": {
+              "masterSkillId": 1,
+              "skillLevel": 1,
+              "durationSeconds": 5,
+              "behavior": {
+                "kind": "score",
+                "scoreUpPercent": 10
+              },
+              "isRateUpWithPerfect": false
+            },
+            "sameBand": {
+              "masterSkillId": 1,
+              "skillLevel": 1,
+              "durationSeconds": 5,
+              "behavior": {
+                "kind": "score",
+                "scoreUpPercent": 10
+              },
+              "isRateUpWithPerfect": false
+            },
+            "sameAttribute": {
+              "masterSkillId": 1,
+              "skillLevel": 1,
+              "durationSeconds": 5,
+              "behavior": {
+                "kind": "score",
+                "scoreUpPercent": 10
+              },
+              "isRateUpWithPerfect": false
+            },
+            "sameBandAndAttribute": {
+              "masterSkillId": 1,
+              "skillLevel": 1,
+              "durationSeconds": 5,
+              "behavior": {
+                "kind": "score",
+                "scoreUpPercent": 10
+              },
+              "isRateUpWithPerfect": false
+            }
+          }
+        },
+        {
+          "instanceId": 2,
+          "masterCardId": 9,
+          "characterId": 3,
+          "bandId": 1,
+          "attribute": "powerful",
+          "isExcluded": false,
+          "characterParameter": [
+            1260,
+            840,
+            630
+          ],
+          "eventParameter": [
+            0,
+            0,
+            0
+          ],
+          "skillContexts": {
+            "mixed": {
+              "masterSkillId": 1,
+              "skillLevel": 1,
+              "durationSeconds": 5,
+              "behavior": {
+                "kind": "score",
+                "scoreUpPercent": 10
+              },
+              "isRateUpWithPerfect": false
+            },
+            "sameBand": {
+              "masterSkillId": 1,
+              "skillLevel": 1,
+              "durationSeconds": 5,
+              "behavior": {
+                "kind": "score",
+                "scoreUpPercent": 10
+              },
+              "isRateUpWithPerfect": false
+            },
+            "sameAttribute": {
+              "masterSkillId": 1,
+              "skillLevel": 1,
+              "durationSeconds": 5,
+              "behavior": {
+                "kind": "score",
+                "scoreUpPercent": 10
+              },
+              "isRateUpWithPerfect": false
+            },
+            "sameBandAndAttribute": {
+              "masterSkillId": 1,
+              "skillLevel": 1,
+              "durationSeconds": 5,
+              "behavior": {
+                "kind": "score",
+                "scoreUpPercent": 10
+              },
+              "isRateUpWithPerfect": false
+            }
+          }
+        },
+        {
+          "instanceId": 3,
+          "masterCardId": 13,
+          "characterId": 4,
+          "bandId": 1,
+          "attribute": "powerful",
+          "isExcluded": false,
+          "characterParameter": [
+            756,
+            1191,
+            909
+          ],
+          "eventParameter": [
+            0,
+            0,
+            0
+          ],
+          "skillContexts": {
+            "mixed": {
+              "masterSkillId": 1,
+              "skillLevel": 1,
+              "durationSeconds": 5,
+              "behavior": {
+                "kind": "score",
+                "scoreUpPercent": 10
+              },
+              "isRateUpWithPerfect": false
+            },
+            "sameBand": {
+              "masterSkillId": 1,
+              "skillLevel": 1,
+              "durationSeconds": 5,
+              "behavior": {
+                "kind": "score",
+                "scoreUpPercent": 10
+              },
+              "isRateUpWithPerfect": false
+            },
+            "sameAttribute": {
+              "masterSkillId": 1,
+              "skillLevel": 1,
+              "durationSeconds": 5,
+              "behavior": {
+                "kind": "score",
+                "scoreUpPercent": 10
+              },
+              "isRateUpWithPerfect": false
+            },
+            "sameBandAndAttribute": {
+              "masterSkillId": 1,
+              "skillLevel": 1,
+              "durationSeconds": 5,
+              "behavior": {
+                "kind": "score",
+                "scoreUpPercent": 10
+              },
+              "isRateUpWithPerfect": false
+            }
+          }
+        },
+        {
+          "instanceId": 4,
+          "masterCardId": 17,
+          "characterId": 5,
+          "bandId": 1,
+          "attribute": "happy",
+          "isExcluded": false,
+          "characterParameter": [
+            1065,
+            930,
+            1035
+          ],
+          "eventParameter": [
+            0,
+            0,
+            0
+          ],
+          "skillContexts": {
+            "mixed": {
+              "masterSkillId": 1,
+              "skillLevel": 1,
+              "durationSeconds": 5,
+              "behavior": {
+                "kind": "score",
+                "scoreUpPercent": 10
+              },
+              "isRateUpWithPerfect": false
+            },
+            "sameBand": {
+              "masterSkillId": 1,
+              "skillLevel": 1,
+              "durationSeconds": 5,
+              "behavior": {
+                "kind": "score",
+                "scoreUpPercent": 10
+              },
+              "isRateUpWithPerfect": false
+            },
+            "sameAttribute": {
+              "masterSkillId": 1,
+              "skillLevel": 1,
+              "durationSeconds": 5,
+              "behavior": {
+                "kind": "score",
+                "scoreUpPercent": 10
+              },
+              "isRateUpWithPerfect": false
+            },
+            "sameBandAndAttribute": {
+              "masterSkillId": 1,
+              "skillLevel": 1,
+              "durationSeconds": 5,
+              "behavior": {
+                "kind": "score",
+                "scoreUpPercent": 10
+              },
+              "isRateUpWithPerfect": false
+            }
+          }
+        },
+        {
+          "instanceId": 5,
+          "masterCardId": 21,
+          "characterId": 6,
+          "bandId": 2,
+          "attribute": "pure",
+          "isExcluded": false,
+          "characterParameter": [
+            1245,
+            660,
+            855
+          ],
+          "eventParameter": [
+            0,
+            0,
+            0
+          ],
+          "skillContexts": {
+            "mixed": {
+              "masterSkillId": 1,
+              "skillLevel": 1,
+              "durationSeconds": 5,
+              "behavior": {
+                "kind": "score",
+                "scoreUpPercent": 10
+              },
+              "isRateUpWithPerfect": false
+            },
+            "sameBand": {
+              "masterSkillId": 1,
+              "skillLevel": 1,
+              "durationSeconds": 5,
+              "behavior": {
+                "kind": "score",
+                "scoreUpPercent": 10
+              },
+              "isRateUpWithPerfect": false
+            },
+            "sameAttribute": {
+              "masterSkillId": 1,
+              "skillLevel": 1,
+              "durationSeconds": 5,
+              "behavior": {
+                "kind": "score",
+                "scoreUpPercent": 10
+              },
+              "isRateUpWithPerfect": false
+            },
+            "sameBandAndAttribute": {
+              "masterSkillId": 1,
+              "skillLevel": 1,
+              "durationSeconds": 5,
+              "behavior": {
+                "kind": "score",
+                "scoreUpPercent": 10
+              },
+              "isRateUpWithPerfect": false
+            }
+          }
+        },
+        {
+          "instanceId": 6,
+          "masterCardId": 25,
+          "characterId": 7,
+          "bandId": 2,
+          "attribute": "cool",
+          "isExcluded": false,
+          "characterParameter": [
+            906,
+            726,
+            1194
+          ],
+          "eventParameter": [
+            0,
+            0,
+            0
+          ],
+          "skillContexts": {
+            "mixed": {
+              "masterSkillId": 1,
+              "skillLevel": 1,
+              "durationSeconds": 5,
+              "behavior": {
+                "kind": "score",
+                "scoreUpPercent": 10
+              },
+              "isRateUpWithPerfect": false
+            },
+            "sameBand": {
+              "masterSkillId": 1,
+              "skillLevel": 1,
+              "durationSeconds": 5,
+              "behavior": {
+                "kind": "score",
+                "scoreUpPercent": 10
+              },
+              "isRateUpWithPerfect": false
+            },
+            "sameAttribute": {
+              "masterSkillId": 1,
+              "skillLevel": 1,
+              "durationSeconds": 5,
+              "behavior": {
+                "kind": "score",
+                "scoreUpPercent": 10
+              },
+              "isRateUpWithPerfect": false
+            },
+            "sameBandAndAttribute": {
+              "masterSkillId": 1,
+              "skillLevel": 1,
+              "durationSeconds": 5,
+              "behavior": {
+                "kind": "score",
+                "scoreUpPercent": 10
+              },
+              "isRateUpWithPerfect": false
+            }
+          }
+        }
+      ],
+      "areaItems": [
+        {
+          "areaItemId": 1,
+          "targetBandIds": [
+            1
+          ],
+          "targetAttributes": [
+            "powerful",
+            "pure",
+            "cool",
+            "happy"
+          ],
+          "parameterRates": [
+            0.025,
+            0.025,
+            0.025
+          ]
+        }
+      ],
+      "areaConfigurations": [
+        {
+          "selectedAreaItemIds": [
+            1
+          ]
+        }
+      ],
+      "song": {
+        "slot": 0,
+        "songId": 1,
+        "difficulty": "expert",
+        "playLevel": 22,
+        "notes": [
+          {
+            "noteId": 0,
+            "timeSeconds": 3.2432432432432434,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 1,
+            "timeSeconds": 3.5675675675675675,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 2,
+            "timeSeconds": 3.891891891891892,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 3,
+            "timeSeconds": 4.216216216216217,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 4,
+            "timeSeconds": 4.54054054054054,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 5,
+            "timeSeconds": 4.702702702702703,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 6,
+            "timeSeconds": 5.027027027027027,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 7,
+            "timeSeconds": 5.027027027027027,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 8,
+            "timeSeconds": 5.837837837837839,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 9,
+            "timeSeconds": 6.162162162162162,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 10,
+            "timeSeconds": 6.486486486486487,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 11,
+            "timeSeconds": 6.810810810810811,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 12,
+            "timeSeconds": 7.135135135135135,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 13,
+            "timeSeconds": 7.297297297297297,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 14,
+            "timeSeconds": 7.621621621621622,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 15,
+            "timeSeconds": 7.621621621621622,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 16,
+            "timeSeconds": 7.9459459459459465,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 17,
+            "timeSeconds": 8.108108108108109,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 18,
+            "timeSeconds": 8.27027027027027,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 19,
+            "timeSeconds": 8.756756756756758,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 20,
+            "timeSeconds": 9.08108108108108,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 21,
+            "timeSeconds": 9.405405405405405,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 22,
+            "timeSeconds": 9.72972972972973,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 23,
+            "timeSeconds": 9.891891891891893,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 24,
+            "timeSeconds": 10.216216216216218,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 25,
+            "timeSeconds": 10.216216216216218,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 26,
+            "timeSeconds": 10.864864864864865,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 27,
+            "timeSeconds": 11.027027027027028,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 28,
+            "timeSeconds": 11.18918918918919,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 29,
+            "timeSeconds": 11.351351351351353,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 30,
+            "timeSeconds": 11.675675675675677,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 31,
+            "timeSeconds": 12,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 32,
+            "timeSeconds": 12.324324324324325,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 33,
+            "timeSeconds": 12.486486486486488,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 34,
+            "timeSeconds": 12.810810810810812,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 35,
+            "timeSeconds": 13.45945945945946,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 36,
+            "timeSeconds": 13.621621621621623,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 37,
+            "timeSeconds": 14.27027027027027,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 38,
+            "timeSeconds": 14.91891891891892,
+            "isSkillTrigger": true
+          },
+          {
+            "noteId": 39,
+            "timeSeconds": 15.081081081081082,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 40,
+            "timeSeconds": 15.243243243243244,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 41,
+            "timeSeconds": 15.567567567567568,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 42,
+            "timeSeconds": 16.054054054054056,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 43,
+            "timeSeconds": 16.054054054054056,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 44,
+            "timeSeconds": 16.54054054054054,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 45,
+            "timeSeconds": 16.54054054054054,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 46,
+            "timeSeconds": 17.18918918918919,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 47,
+            "timeSeconds": 17.18918918918919,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 48,
+            "timeSeconds": 17.513513513513516,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 49,
+            "timeSeconds": 17.513513513513516,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 50,
+            "timeSeconds": 18.16216216216216,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 51,
+            "timeSeconds": 18.64864864864865,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 52,
+            "timeSeconds": 18.64864864864865,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 53,
+            "timeSeconds": 19.135135135135137,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 54,
+            "timeSeconds": 19.135135135135137,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 55,
+            "timeSeconds": 19.783783783783786,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 56,
+            "timeSeconds": 19.783783783783786,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 57,
+            "timeSeconds": 20.10810810810811,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 58,
+            "timeSeconds": 20.10810810810811,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 59,
+            "timeSeconds": 20.756756756756758,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 60,
+            "timeSeconds": 21.08108108108108,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 61,
+            "timeSeconds": 21.72972972972973,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 62,
+            "timeSeconds": 22.37837837837838,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 63,
+            "timeSeconds": 23.027027027027028,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 64,
+            "timeSeconds": 23.675675675675677,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 65,
+            "timeSeconds": 24.324324324324326,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 66,
+            "timeSeconds": 24.324324324324326,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 67,
+            "timeSeconds": 24.81081081081081,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 68,
+            "timeSeconds": 24.81081081081081,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 69,
+            "timeSeconds": 25.135135135135137,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 70,
+            "timeSeconds": 25.135135135135137,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 71,
+            "timeSeconds": 25.45945945945946,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 72,
+            "timeSeconds": 25.621621621621625,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 73,
+            "timeSeconds": 25.621621621621625,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 74,
+            "timeSeconds": 26.27027027027027,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 75,
+            "timeSeconds": 26.27027027027027,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 76,
+            "timeSeconds": 26.91891891891892,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 77,
+            "timeSeconds": 26.91891891891892,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 78,
+            "timeSeconds": 27.56756756756757,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 79,
+            "timeSeconds": 27.56756756756757,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 80,
+            "timeSeconds": 28.216216216216218,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 81,
+            "timeSeconds": 28.216216216216218,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 82,
+            "timeSeconds": 28.864864864864867,
+            "isSkillTrigger": true
+          },
+          {
+            "noteId": 83,
+            "timeSeconds": 28.864864864864867,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 84,
+            "timeSeconds": 29.513513513513516,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 85,
+            "timeSeconds": 29.513513513513516,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 86,
+            "timeSeconds": 29.83783783783784,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 87,
+            "timeSeconds": 29.91891891891892,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 88,
+            "timeSeconds": 30,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 89,
+            "timeSeconds": 30.324324324324326,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 90,
+            "timeSeconds": 30.405405405405407,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 91,
+            "timeSeconds": 30.486486486486488,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 92,
+            "timeSeconds": 30.810810810810814,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 93,
+            "timeSeconds": 30.810810810810814,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 94,
+            "timeSeconds": 31.135135135135137,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 95,
+            "timeSeconds": 31.135135135135137,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 96,
+            "timeSeconds": 31.45945945945946,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 97,
+            "timeSeconds": 31.621621621621625,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 98,
+            "timeSeconds": 31.783783783783786,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 99,
+            "timeSeconds": 31.945945945945947,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 100,
+            "timeSeconds": 32.10810810810811,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 101,
+            "timeSeconds": 32.270270270270274,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 102,
+            "timeSeconds": 32.432432432432435,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 103,
+            "timeSeconds": 32.432432432432435,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 104,
+            "timeSeconds": 32.5945945945946,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 105,
+            "timeSeconds": 32.5945945945946,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 106,
+            "timeSeconds": 32.91891891891892,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 107,
+            "timeSeconds": 32.91891891891892,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 108,
+            "timeSeconds": 33.40540540540541,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 109,
+            "timeSeconds": 33.56756756756757,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 110,
+            "timeSeconds": 33.72972972972973,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 111,
+            "timeSeconds": 33.891891891891895,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 112,
+            "timeSeconds": 34.054054054054056,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 113,
+            "timeSeconds": 34.21621621621622,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 114,
+            "timeSeconds": 34.37837837837838,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 115,
+            "timeSeconds": 34.54054054054054,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 116,
+            "timeSeconds": 34.7027027027027,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 117,
+            "timeSeconds": 35.02702702702703,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 118,
+            "timeSeconds": 35.02702702702703,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 119,
+            "timeSeconds": 35.18918918918919,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 120,
+            "timeSeconds": 35.351351351351354,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 121,
+            "timeSeconds": 35.513513513513516,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 122,
+            "timeSeconds": 36,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 123,
+            "timeSeconds": 36.16216216216216,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 124,
+            "timeSeconds": 36.32432432432432,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 125,
+            "timeSeconds": 36.64864864864865,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 126,
+            "timeSeconds": 36.64864864864865,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 127,
+            "timeSeconds": 36.972972972972975,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 128,
+            "timeSeconds": 37.2972972972973,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 129,
+            "timeSeconds": 37.2972972972973,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 130,
+            "timeSeconds": 37.45945945945946,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 131,
+            "timeSeconds": 37.62162162162162,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 132,
+            "timeSeconds": 37.78378378378378,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 133,
+            "timeSeconds": 37.94594594594595,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 134,
+            "timeSeconds": 38.10810810810811,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 135,
+            "timeSeconds": 38.5945945945946,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 136,
+            "timeSeconds": 38.91891891891892,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 137,
+            "timeSeconds": 39.24324324324324,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 138,
+            "timeSeconds": 39.56756756756757,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 139,
+            "timeSeconds": 39.891891891891895,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 140,
+            "timeSeconds": 40.21621621621622,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 141,
+            "timeSeconds": 40.54054054054054,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 142,
+            "timeSeconds": 40.86486486486487,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 143,
+            "timeSeconds": 41.18918918918919,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 144,
+            "timeSeconds": 41.351351351351354,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 145,
+            "timeSeconds": 41.513513513513516,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 146,
+            "timeSeconds": 41.83783783783784,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 147,
+            "timeSeconds": 42.16216216216216,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 148,
+            "timeSeconds": 42.32432432432433,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 149,
+            "timeSeconds": 42.32432432432433,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 150,
+            "timeSeconds": 42.64864864864865,
+            "isSkillTrigger": true
+          },
+          {
+            "noteId": 151,
+            "timeSeconds": 42.64864864864865,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 152,
+            "timeSeconds": 42.972972972972975,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 153,
+            "timeSeconds": 43.13513513513514,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 154,
+            "timeSeconds": 43.2972972972973,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 155,
+            "timeSeconds": 43.2972972972973,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 156,
+            "timeSeconds": 43.78378378378379,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 157,
+            "timeSeconds": 43.94594594594595,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 158,
+            "timeSeconds": 44.10810810810811,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 159,
+            "timeSeconds": 44.270270270270274,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 160,
+            "timeSeconds": 44.432432432432435,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 161,
+            "timeSeconds": 44.5945945945946,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 162,
+            "timeSeconds": 44.75675675675676,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 163,
+            "timeSeconds": 44.91891891891892,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 164,
+            "timeSeconds": 45.08108108108108,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 165,
+            "timeSeconds": 45.40540540540541,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 166,
+            "timeSeconds": 45.40540540540541,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 167,
+            "timeSeconds": 45.56756756756757,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 168,
+            "timeSeconds": 45.72972972972973,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 169,
+            "timeSeconds": 45.891891891891895,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 170,
+            "timeSeconds": 46.37837837837838,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 171,
+            "timeSeconds": 46.54054054054054,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 172,
+            "timeSeconds": 46.70270270270271,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 173,
+            "timeSeconds": 47.02702702702703,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 174,
+            "timeSeconds": 47.02702702702703,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 175,
+            "timeSeconds": 47.351351351351354,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 176,
+            "timeSeconds": 47.67567567567568,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 177,
+            "timeSeconds": 47.67567567567568,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 178,
+            "timeSeconds": 48,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 179,
+            "timeSeconds": 48.16216216216216,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 180,
+            "timeSeconds": 48.32432432432433,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 181,
+            "timeSeconds": 48.48648648648649,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 182,
+            "timeSeconds": 48.972972972972975,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 183,
+            "timeSeconds": 49.2972972972973,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 184,
+            "timeSeconds": 49.62162162162162,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 185,
+            "timeSeconds": 49.94594594594595,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 186,
+            "timeSeconds": 50.270270270270274,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 187,
+            "timeSeconds": 50.5945945945946,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 188,
+            "timeSeconds": 50.91891891891892,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 189,
+            "timeSeconds": 51.24324324324325,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 190,
+            "timeSeconds": 51.56756756756757,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 191,
+            "timeSeconds": 51.72972972972973,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 192,
+            "timeSeconds": 51.891891891891895,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 193,
+            "timeSeconds": 52.21621621621622,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 194,
+            "timeSeconds": 52.54054054054054,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 195,
+            "timeSeconds": 52.70270270270271,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 196,
+            "timeSeconds": 53.02702702702703,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 197,
+            "timeSeconds": 53.351351351351354,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 198,
+            "timeSeconds": 53.513513513513516,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 199,
+            "timeSeconds": 53.67567567567568,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 200,
+            "timeSeconds": 53.67567567567568,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 201,
+            "timeSeconds": 54.48648648648649,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 202,
+            "timeSeconds": 54.48648648648649,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 203,
+            "timeSeconds": 55.45945945945946,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 204,
+            "timeSeconds": 55.45945945945946,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 205,
+            "timeSeconds": 55.78378378378379,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 206,
+            "timeSeconds": 55.94594594594595,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 207,
+            "timeSeconds": 56.10810810810811,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 208,
+            "timeSeconds": 56.270270270270274,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 209,
+            "timeSeconds": 56.432432432432435,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 210,
+            "timeSeconds": 56.5945945945946,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 211,
+            "timeSeconds": 56.75675675675676,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 212,
+            "timeSeconds": 56.91891891891892,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 213,
+            "timeSeconds": 57.08108108108108,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 214,
+            "timeSeconds": 57.56756756756757,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 215,
+            "timeSeconds": 57.72972972972973,
+            "isSkillTrigger": true
+          },
+          {
+            "noteId": 216,
+            "timeSeconds": 57.72972972972973,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 217,
+            "timeSeconds": 58.54054054054054,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 218,
+            "timeSeconds": 58.86486486486487,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 219,
+            "timeSeconds": 59.02702702702703,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 220,
+            "timeSeconds": 59.02702702702703,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 221,
+            "timeSeconds": 59.67567567567568,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 222,
+            "timeSeconds": 60.16216216216217,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 223,
+            "timeSeconds": 60.32432432432433,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 224,
+            "timeSeconds": 60.32432432432433,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 225,
+            "timeSeconds": 61.13513513513514,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 226,
+            "timeSeconds": 61.45945945945946,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 227,
+            "timeSeconds": 61.62162162162163,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 228,
+            "timeSeconds": 61.62162162162163,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 229,
+            "timeSeconds": 62.270270270270274,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 230,
+            "timeSeconds": 62.270270270270274,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 231,
+            "timeSeconds": 62.75675675675676,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 232,
+            "timeSeconds": 62.75675675675676,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 233,
+            "timeSeconds": 62.91891891891892,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 234,
+            "timeSeconds": 62.91891891891892,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 235,
+            "timeSeconds": 63.40540540540541,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 236,
+            "timeSeconds": 63.40540540540541,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 237,
+            "timeSeconds": 63.72972972972973,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 238,
+            "timeSeconds": 64.05405405405406,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 239,
+            "timeSeconds": 64.21621621621622,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 240,
+            "timeSeconds": 64.21621621621622,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 241,
+            "timeSeconds": 64.86486486486487,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 242,
+            "timeSeconds": 64.86486486486487,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 243,
+            "timeSeconds": 65.35135135135135,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 244,
+            "timeSeconds": 65.35135135135135,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 245,
+            "timeSeconds": 65.51351351351352,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 246,
+            "timeSeconds": 65.51351351351352,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 247,
+            "timeSeconds": 66,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 248,
+            "timeSeconds": 66,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 249,
+            "timeSeconds": 66.32432432432432,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 250,
+            "timeSeconds": 66.64864864864865,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 251,
+            "timeSeconds": 66.81081081081082,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 252,
+            "timeSeconds": 66.81081081081082,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 253,
+            "timeSeconds": 67.13513513513514,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 254,
+            "timeSeconds": 67.2972972972973,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 255,
+            "timeSeconds": 67.45945945945947,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 256,
+            "timeSeconds": 67.62162162162163,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 257,
+            "timeSeconds": 67.78378378378379,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 258,
+            "timeSeconds": 67.94594594594595,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 259,
+            "timeSeconds": 68.10810810810811,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 260,
+            "timeSeconds": 68.27027027027027,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 261,
+            "timeSeconds": 68.43243243243244,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 262,
+            "timeSeconds": 68.5945945945946,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 263,
+            "timeSeconds": 68.75675675675676,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 264,
+            "timeSeconds": 68.91891891891892,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 265,
+            "timeSeconds": 69.08108108108108,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 266,
+            "timeSeconds": 69.24324324324324,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 267,
+            "timeSeconds": 69.72972972972974,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 268,
+            "timeSeconds": 69.8918918918919,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 269,
+            "timeSeconds": 70.05405405405406,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 270,
+            "timeSeconds": 70.21621621621622,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 271,
+            "timeSeconds": 70.37837837837839,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 272,
+            "timeSeconds": 70.54054054054055,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 273,
+            "timeSeconds": 70.70270270270271,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 274,
+            "timeSeconds": 70.86486486486487,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 275,
+            "timeSeconds": 71.02702702702703,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 276,
+            "timeSeconds": 71.1891891891892,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 277,
+            "timeSeconds": 71.35135135135135,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 278,
+            "timeSeconds": 71.51351351351352,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 279,
+            "timeSeconds": 71.67567567567568,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 280,
+            "timeSeconds": 71.83783783783784,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 281,
+            "timeSeconds": 72.64864864864865,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 282,
+            "timeSeconds": 72.97297297297298,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 283,
+            "timeSeconds": 72.97297297297298,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 284,
+            "timeSeconds": 73.2972972972973,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 285,
+            "timeSeconds": 73.62162162162163,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 286,
+            "timeSeconds": 73.62162162162163,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 287,
+            "timeSeconds": 73.94594594594595,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 288,
+            "timeSeconds": 74.27027027027027,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 289,
+            "timeSeconds": 74.27027027027027,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 290,
+            "timeSeconds": 74.5945945945946,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 291,
+            "timeSeconds": 74.91891891891892,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 292,
+            "timeSeconds": 74.91891891891892,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 293,
+            "timeSeconds": 75.24324324324324,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 294,
+            "timeSeconds": 75.24324324324324,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 295,
+            "timeSeconds": 75.72972972972974,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 296,
+            "timeSeconds": 75.72972972972974,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 297,
+            "timeSeconds": 76.21621621621622,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 298,
+            "timeSeconds": 76.21621621621622,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 299,
+            "timeSeconds": 77.51351351351352,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 300,
+            "timeSeconds": 77.51351351351352,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 301,
+            "timeSeconds": 77.83783783783784,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 302,
+            "timeSeconds": 77.83783783783784,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 303,
+            "timeSeconds": 78.16216216216216,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 304,
+            "timeSeconds": 78.16216216216216,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 305,
+            "timeSeconds": 78.48648648648648,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 306,
+            "timeSeconds": 78.64864864864866,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 307,
+            "timeSeconds": 78.81081081081082,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 308,
+            "timeSeconds": 78.81081081081082,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 309,
+            "timeSeconds": 79.13513513513514,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 310,
+            "timeSeconds": 79.2972972972973,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 311,
+            "timeSeconds": 79.45945945945947,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 312,
+            "timeSeconds": 79.62162162162163,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 313,
+            "timeSeconds": 79.94594594594595,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 314,
+            "timeSeconds": 79.94594594594595,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 315,
+            "timeSeconds": 80.10810810810811,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 316,
+            "timeSeconds": 80.10810810810811,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 317,
+            "timeSeconds": 80.43243243243244,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 318,
+            "timeSeconds": 80.43243243243244,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 319,
+            "timeSeconds": 80.75675675675676,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 320,
+            "timeSeconds": 80.75675675675676,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 321,
+            "timeSeconds": 81.08108108108108,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 322,
+            "timeSeconds": 81.24324324324324,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 323,
+            "timeSeconds": 81.4054054054054,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 324,
+            "timeSeconds": 81.4054054054054,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 325,
+            "timeSeconds": 81.72972972972974,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 326,
+            "timeSeconds": 81.8918918918919,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 327,
+            "timeSeconds": 82.05405405405406,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 328,
+            "timeSeconds": 82.21621621621622,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 329,
+            "timeSeconds": 82.21621621621622,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 330,
+            "timeSeconds": 83.02702702702703,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 331,
+            "timeSeconds": 83.35135135135135,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 332,
+            "timeSeconds": 83.67567567567568,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 333,
+            "timeSeconds": 83.83783783783784,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 334,
+            "timeSeconds": 84.16216216216216,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 335,
+            "timeSeconds": 84.16216216216216,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 336,
+            "timeSeconds": 84.97297297297298,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 337,
+            "timeSeconds": 85.2972972972973,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 338,
+            "timeSeconds": 85.62162162162163,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 339,
+            "timeSeconds": 85.94594594594595,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 340,
+            "timeSeconds": 86.27027027027027,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 341,
+            "timeSeconds": 86.43243243243244,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 342,
+            "timeSeconds": 86.75675675675676,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 343,
+            "timeSeconds": 86.75675675675676,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 344,
+            "timeSeconds": 87.08108108108108,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 345,
+            "timeSeconds": 87.24324324324324,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 346,
+            "timeSeconds": 87.4054054054054,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 347,
+            "timeSeconds": 87.8918918918919,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 348,
+            "timeSeconds": 88.21621621621622,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 349,
+            "timeSeconds": 88.54054054054055,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 350,
+            "timeSeconds": 88.86486486486487,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 351,
+            "timeSeconds": 89.02702702702703,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 352,
+            "timeSeconds": 89.35135135135135,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 353,
+            "timeSeconds": 89.35135135135135,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 354,
+            "timeSeconds": 90,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 355,
+            "timeSeconds": 90.16216216216216,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 356,
+            "timeSeconds": 90.32432432432432,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 357,
+            "timeSeconds": 90.4864864864865,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 358,
+            "timeSeconds": 90.81081081081082,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 359,
+            "timeSeconds": 91.13513513513514,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 360,
+            "timeSeconds": 91.45945945945947,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 361,
+            "timeSeconds": 91.62162162162163,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 362,
+            "timeSeconds": 91.94594594594595,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 363,
+            "timeSeconds": 92.27027027027027,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 364,
+            "timeSeconds": 92.43243243243244,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 365,
+            "timeSeconds": 92.5945945945946,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 366,
+            "timeSeconds": 93.40540540540542,
+            "isSkillTrigger": true
+          },
+          {
+            "noteId": 367,
+            "timeSeconds": 93.40540540540542,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 368,
+            "timeSeconds": 93.72972972972974,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 369,
+            "timeSeconds": 94.05405405405406,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 370,
+            "timeSeconds": 94.21621621621622,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 371,
+            "timeSeconds": 94.54054054054055,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 372,
+            "timeSeconds": 95.02702702702703,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 373,
+            "timeSeconds": 95.35135135135135,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 374,
+            "timeSeconds": 95.67567567567568,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 375,
+            "timeSeconds": 96,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 376,
+            "timeSeconds": 96.32432432432432,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 377,
+            "timeSeconds": 96.64864864864866,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 378,
+            "timeSeconds": 96.81081081081082,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 379,
+            "timeSeconds": 97.13513513513514,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 380,
+            "timeSeconds": 97.45945945945947,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 381,
+            "timeSeconds": 97.62162162162163,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 382,
+            "timeSeconds": 97.78378378378379,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 383,
+            "timeSeconds": 98.27027027027027,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 384,
+            "timeSeconds": 98.43243243243244,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 385,
+            "timeSeconds": 98.5945945945946,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 386,
+            "timeSeconds": 98.91891891891892,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 387,
+            "timeSeconds": 99.24324324324324,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 388,
+            "timeSeconds": 99.56756756756758,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 389,
+            "timeSeconds": 99.8918918918919,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 390,
+            "timeSeconds": 100.21621621621622,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 391,
+            "timeSeconds": 100.54054054054055,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 392,
+            "timeSeconds": 100.86486486486487,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 393,
+            "timeSeconds": 101.1891891891892,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 394,
+            "timeSeconds": 101.1891891891892,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 395,
+            "timeSeconds": 101.83783783783784,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 396,
+            "timeSeconds": 101.83783783783784,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 397,
+            "timeSeconds": 102.4864864864865,
+            "isSkillTrigger": true
+          },
+          {
+            "noteId": 398,
+            "timeSeconds": 102.4864864864865,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 399,
+            "timeSeconds": 103.13513513513514,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 400,
+            "timeSeconds": 103.2972972972973,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 401,
+            "timeSeconds": 103.45945945945947,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 402,
+            "timeSeconds": 103.78378378378379,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 403,
+            "timeSeconds": 104.27027027027027,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 404,
+            "timeSeconds": 104.27027027027027,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 405,
+            "timeSeconds": 104.75675675675676,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 406,
+            "timeSeconds": 104.75675675675676,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 407,
+            "timeSeconds": 105.40540540540542,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 408,
+            "timeSeconds": 105.40540540540542,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 409,
+            "timeSeconds": 105.72972972972974,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 410,
+            "timeSeconds": 105.72972972972974,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 411,
+            "timeSeconds": 106.37837837837839,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 412,
+            "timeSeconds": 106.86486486486487,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 413,
+            "timeSeconds": 106.86486486486487,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 414,
+            "timeSeconds": 107.35135135135135,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 415,
+            "timeSeconds": 107.35135135135135,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 416,
+            "timeSeconds": 108,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 417,
+            "timeSeconds": 108,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 418,
+            "timeSeconds": 108.32432432432434,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 419,
+            "timeSeconds": 108.32432432432434,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 420,
+            "timeSeconds": 108.97297297297298,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 421,
+            "timeSeconds": 109.13513513513514,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 422,
+            "timeSeconds": 109.2972972972973,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 423,
+            "timeSeconds": 109.45945945945947,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 424,
+            "timeSeconds": 109.62162162162163,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 425,
+            "timeSeconds": 109.78378378378379,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 426,
+            "timeSeconds": 109.94594594594595,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 427,
+            "timeSeconds": 110.10810810810811,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 428,
+            "timeSeconds": 110.27027027027027,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 429,
+            "timeSeconds": 110.43243243243244,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 430,
+            "timeSeconds": 110.5945945945946,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 431,
+            "timeSeconds": 110.75675675675676,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 432,
+            "timeSeconds": 110.91891891891892,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 433,
+            "timeSeconds": 111.08108108108108,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 434,
+            "timeSeconds": 111.24324324324326,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 435,
+            "timeSeconds": 111.40540540540542,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 436,
+            "timeSeconds": 111.56756756756758,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 437,
+            "timeSeconds": 111.72972972972974,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 438,
+            "timeSeconds": 111.8918918918919,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 439,
+            "timeSeconds": 112.05405405405406,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 440,
+            "timeSeconds": 112.21621621621622,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 441,
+            "timeSeconds": 112.37837837837839,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 442,
+            "timeSeconds": 112.54054054054055,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 443,
+            "timeSeconds": 112.70270270270271,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 444,
+            "timeSeconds": 112.86486486486487,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 445,
+            "timeSeconds": 113.06756756756758,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 446,
+            "timeSeconds": 113.22972972972974,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 447,
+            "timeSeconds": 113.43243243243244,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 448,
+            "timeSeconds": 113.5945945945946,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 449,
+            "timeSeconds": 113.75675675675676,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 450,
+            "timeSeconds": 113.95945945945947,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 451,
+            "timeSeconds": 114.16216216216216,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 452,
+            "timeSeconds": 114.64864864864866,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 453,
+            "timeSeconds": 114.72972972972974,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 454,
+            "timeSeconds": 114.81081081081082,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 455,
+            "timeSeconds": 115.62162162162163,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 456,
+            "timeSeconds": 115.62162162162163,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 457,
+            "timeSeconds": 117.24324324324326,
+            "isSkillTrigger": false
+          },
+          {
+            "noteId": 458,
+            "timeSeconds": 117.40540540540542,
+            "isSkillTrigger": false
+          }
+        ]
+      },
+      "fever": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "pointBonusRates": [
+        0.1,
+        0,
+        0,
+        0,
+        0,
+        0.1,
+        0
+      ],
+      "supportPowers": [
+        3111,
+        2904,
+        2730,
+        2856,
+        3030,
+        3035,
+        2826
+      ],
+      "missionSupport": true,
+      "eventRule": {
+        "kind": "normal",
+        "base": 120,
+        "divisor": 15000,
+        "formula": 2
+      },
+      "target": "event_point",
+      "otherSkills": null,
+      "encoreActor": 0,
+      "otherPlayersPower": 0,
+      "minLeaderScoreUpPercent": 0,
+      "minTotalPower": 0,
+      "resultLimit": 1
+    },
+    "currentPt": 10000,
+    "targetPt": 10252,
+    "finishOnly": true,
+    "allowAutoFinishBoost": false,
+    "autoRemaining": 0,
+    "server": "cn",
+    "versusFormula": null,
+    "medleyFirstSong": false
+  }
+}

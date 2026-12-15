@@ -1,0 +1,455 @@
+{
+  "version": 1,
+  "mode": "power",
+  "timeoutMs": 30000,
+  "input": {
+    "cards": [
+      {
+        "instanceId": 0,
+        "masterCardId": 1,
+        "characterId": 1,
+        "bandId": 1,
+        "attribute": "pure",
+        "isExcluded": false,
+        "characterParameter": [
+          672,
+          879,
+          1279
+        ],
+        "eventParameter": [
+          0,
+          0,
+          0
+        ],
+        "skillContexts": {
+          "mixed": {
+            "masterSkillId": 1,
+            "skillLevel": 1,
+            "durationSeconds": 5,
+            "behavior": {
+              "kind": "score",
+              "scoreUpPercent": 10
+            },
+            "isRateUpWithPerfect": false
+          },
+          "sameBand": {
+            "masterSkillId": 1,
+            "skillLevel": 1,
+            "durationSeconds": 5,
+            "behavior": {
+              "kind": "score",
+              "scoreUpPercent": 10
+            },
+            "isRateUpWithPerfect": false
+          },
+          "sameAttribute": {
+            "masterSkillId": 1,
+            "skillLevel": 1,
+            "durationSeconds": 5,
+            "behavior": {
+              "kind": "score",
+              "scoreUpPercent": 10
+            },
+            "isRateUpWithPerfect": false
+          },
+          "sameBandAndAttribute": {
+            "masterSkillId": 1,
+            "skillLevel": 1,
+            "durationSeconds": 5,
+            "behavior": {
+              "kind": "score",
+              "scoreUpPercent": 10
+            },
+            "isRateUpWithPerfect": false
+          }
+        }
+      },
+      {
+        "instanceId": 1,
+        "masterCardId": 5,
+        "characterId": 2,
+        "bandId": 1,
+        "attribute": "cool",
+        "isExcluded": false,
+        "characterParameter": [
+          954,
+          1146,
+          804
+        ],
+        "eventParameter": [
+          0,
+          0,
+          0
+        ],
+        "skillContexts": {
+          "mixed": {
+            "masterSkillId": 1,
+            "skillLevel": 1,
+            "durationSeconds": 5,
+            "behavior": {
+              "kind": "score",
+              "scoreUpPercent": 10
+            },
+            "isRateUpWithPerfect": false
+          },
+          "sameBand": {
+            "masterSkillId": 1,
+            "skillLevel": 1,
+            "durationSeconds": 5,
+            "behavior": {
+              "kind": "score",
+              "scoreUpPercent": 10
+            },
+            "isRateUpWithPerfect": false
+          },
+          "sameAttribute": {
+            "masterSkillId": 1,
+            "skillLevel": 1,
+            "durationSeconds": 5,
+            "behavior": {
+              "kind": "score",
+              "scoreUpPercent": 10
+            },
+            "isRateUpWithPerfect": false
+          },
+          "sameBandAndAttribute": {
+            "masterSkillId": 1,
+            "skillLevel": 1,
+            "durationSeconds": 5,
+            "behavior": {
+              "kind": "score",
+              "scoreUpPercent": 10
+            },
+            "isRateUpWithPerfect": false
+          }
+        }
+      },
+      {
+        "instanceId": 2,
+        "masterCardId": 9,
+        "characterId": 3,
+        "bandId": 1,
+        "attribute": "powerful",
+        "isExcluded": false,
+        "characterParameter": [
+          1260,
+          840,
+          630
+        ],
+        "eventParameter": [
+          0,
+          0,
+          0
+        ],
+        "skillContexts": {
+          "mixed": {
+            "masterSkillId": 1,
+            "skillLevel": 1,
+            "durationSeconds": 5,
+            "behavior": {
+              "kind": "score",
+              "scoreUpPercent": 10
+            },
+            "isRateUpWithPerfect": false
+          },
+          "sameBand": {
+            "masterSkillId": 1,
+            "skillLevel": 1,
+            "durationSeconds": 5,
+            "behavior": {
+              "kind": "score",
+              "scoreUpPercent": 10
+            },
+            "isRateUpWithPerfect": false
+          },
+          "sameAttribute": {
+            "masterSkillId": 1,
+            "skillLevel": 1,
+            "durationSeconds": 5,
+            "behavior": {
+              "kind": "score",
+              "scoreUpPercent": 10
+            },
+            "isRateUpWithPerfect": false
+          },
+          "sameBandAndAttribute": {
+            "masterSkillId": 1,
+            "skillLevel": 1,
+            "durationSeconds": 5,
+            "behavior": {
+              "kind": "score",
+              "scoreUpPercent": 10
+            },
+            "isRateUpWithPerfect": false
+          }
+        }
+      },
+      {
+        "instanceId": 3,
+        "masterCardId": 13,
+        "characterId": 4,
+        "bandId": 1,
+        "attribute": "powerful",
+        "isExcluded": false,
+        "characterParameter": [
+          756,
+          1191,
+          909
+        ],
+        "eventParameter": [
+          0,
+          0,
+          0
+        ],
+        "skillContexts": {
+          "mixed": {
+            "masterSkillId": 1,
+            "skillLevel": 1,
+            "durationSeconds": 5,
+            "behavior": {
+              "kind": "score",
+              "scoreUpPercent": 10
+            },
+            "isRateUpWithPerfect": false
+          },
+          "sameBand": {
+            "masterSkillId": 1,
+            "skillLevel": 1,
+            "durationSeconds": 5,
+            "behavior": {
+              "kind": "score",
+              "scoreUpPercent": 10
+            },
+            "isRateUpWithPerfect": false
+          },
+          "sameAttribute": {
+            "masterSkillId": 1,
+            "skillLevel": 1,
+            "durationSeconds": 5,
+            "behavior": {
+              "kind": "score",
+              "scoreUpPercent": 10
+            },
+            "isRateUpWithPerfect": false
+          },
+          "sameBandAndAttribute": {
+            "masterSkillId": 1,
+            "skillLevel": 1,
+            "durationSeconds": 5,
+            "behavior": {
+              "kind": "score",
+              "scoreUpPercent": 10
+            },
+            "isRateUpWithPerfect": false
+          }
+        }
+      },
+      {
+        "instanceId": 4,
+        "masterCardId": 17,
+        "characterId": 5,
+        "bandId": 1,
+        "attribute": "happy",
+        "isExcluded": false,
+        "characterParameter": [
+          1065,
+          930,
+          1035
+        ],
+        "eventParameter": [
+          0,
+          0,
+          0
+        ],
+        "skillContexts": {
+          "mixed": {
+            "masterSkillId": 1,
+            "skillLevel": 1,
+            "durationSeconds": 5,
+            "behavior": {
+              "kind": "score",
+              "scoreUpPercent": 10
+            },
+            "isRateUpWithPerfect": false
+          },
+          "sameBand": {
+            "masterSkillId": 1,
+            "skillLevel": 1,
+            "durationSeconds": 5,
+            "behavior": {
+              "kind": "score",
+              "scoreUpPercent": 10
+            },
+            "isRateUpWithPerfect": false
+          },
+          "sameAttribute": {
+            "masterSkillId": 1,
+            "skillLevel": 1,
+            "durationSeconds": 5,
+            "behavior": {
+              "kind": "score",
+              "scoreUpPercent": 10
+            },
+            "isRateUpWithPerfect": false
+          },
+          "sameBandAndAttribute": {
+            "masterSkillId": 1,
+            "skillLevel": 1,
+            "durationSeconds": 5,
+            "behavior": {
+              "kind": "score",
+              "scoreUpPercent": 10
+            },
+            "isRateUpWithPerfect": false
+          }
+        }
+      },
+      {
+        "instanceId": 5,
+        "masterCardId": 21,
+        "characterId": 6,
+        "bandId": 2,
+        "attribute": "pure",
+        "isExcluded": false,
+        "characterParameter": [
+          1245,
+          660,
+          855
+        ],
+        "eventParameter": [
+          0,
+          0,
+          0
+        ],
+        "skillContexts": {
+          "mixed": {
+            "masterSkillId": 1,
+            "skillLevel": 1,
+            "durationSeconds": 5,
+            "behavior": {
+              "kind": "score",
+              "scoreUpPercent": 10
+            },
+            "isRateUpWithPerfect": false
+          },
+          "sameBand": {
+            "masterSkillId": 1,
+            "skillLevel": 1,
+            "durationSeconds": 5,
+            "behavior": {
+              "kind": "score",
+              "scoreUpPercent": 10
+            },
+            "isRateUpWithPerfect": false
+          },
+          "sameAttribute": {
+            "masterSkillId": 1,
+            "skillLevel": 1,
+            "durationSeconds": 5,
+            "behavior": {
+              "kind": "score",
+              "scoreUpPercent": 10
+            },
+            "isRateUpWithPerfect": false
+          },
+          "sameBandAndAttribute": {
+            "masterSkillId": 1,
+            "skillLevel": 1,
+            "durationSeconds": 5,
+            "behavior": {
+              "kind": "score",
+              "scoreUpPercent": 10
+            },
+            "isRateUpWithPerfect": false
+          }
+        }
+      },
+      {
+        "instanceId": 6,
+        "masterCardId": 25,
+        "characterId": 7,
+        "bandId": 2,
+        "attribute": "cool",
+        "isExcluded": false,
+        "characterParameter": [
+          906,
+          726,
+          1194
+        ],
+        "eventParameter": [
+          0,
+          0,
+          0
+        ],
+        "skillContexts": {
+          "mixed": {
+            "masterSkillId": 1,
+            "skillLevel": 1,
+            "durationSeconds": 5,
+            "behavior": {
+              "kind": "score",
+              "scoreUpPercent": 10
+            },
+            "isRateUpWithPerfect": false
+          },
+          "sameBand": {
+            "masterSkillId": 1,
+            "skillLevel": 1,
+            "durationSeconds": 5,
+            "behavior": {
+              "kind": "score",
+              "scoreUpPercent": 10
+            },
+            "isRateUpWithPerfect": false
+          },
+          "sameAttribute": {
+            "masterSkillId": 1,
+            "skillLevel": 1,
+            "durationSeconds": 5,
+            "behavior": {
+              "kind": "score",
+              "scoreUpPercent": 10
+            },
+            "isRateUpWithPerfect": false
+          },
+          "sameBandAndAttribute": {
+            "masterSkillId": 1,
+            "skillLevel": 1,
+            "durationSeconds": 5,
+            "behavior": {
+              "kind": "score",
+              "scoreUpPercent": 10
+            },
+            "isRateUpWithPerfect": false
+          }
+        }
+      }
+    ],
+    "areaItems": [
+      {
+        "areaItemId": 1,
+        "targetBandIds": [
+          1
+        ],
+        "targetAttributes": [
+          "powerful",
+          "pure",
+          "cool",
+          "happy"
+        ],
+        "parameterRates": [
+          0.025,
+          0.025,
+          0.025
+        ]
+      }
+    ],
+    "areaConfigurations": [
+      {
+        "selectedAreaItemIds": [
+          1
+        ]
+      }
+    ]
+  }
+}

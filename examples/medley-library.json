@@ -1,0 +1,20 @@
+{
+  "name": "synthetic",
+  "server": 3,
+  "compression": "2",
+  "data": {
+    "cards": {
+      "ids": "AQAFAAkADQARABUAGQAdACEAJQApAC0AMQA1ADkA",
+      "levels": [15, 1],
+      "masters": [15, 0],
+      "skills": [15, 0],
+      "eps": [15, 0],
+      "trains": [15, 0],
+      "arts": [15, 0],
+      "excludes": [15, 0]
+    },
+    "items": {
+      "potentials": []
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "Fixed foundation fixture",
+  "server": 3,
+  "compression": "2",
+  "data": {
+    "cards": {
+      "ids": "AQAFAAkADQARABUAGQA=",
+      "levels": [7, 1],
+      "masters": [7, 0],
+      "skills": [7, 0],
+      "eps": [7, 0],
+      "trains": [7, 0],
+      "arts": [7, 0],
+      "excludes": [7, 0]
+    },
+    "items": {
+      "PoppinParty": [1, 1, 6, null],
+      "potentials": []
+    }
+  }
+}
