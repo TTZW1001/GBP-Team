@@ -22,7 +22,7 @@ GBP-Team P2 延续上述 AGPL-3.0-only 许可。新增上游 medley-foundation/e
 
 ## P3 修改记录 · 2026-12-14
 
-GBP-Team 0.3 延续 AGPL-3.0-only。新增 desktop 的 Windows Tauri 宿主、ui 的 TypeScript 界面和 Worker、构建与验收脚本。P3 通过本地存储接口和受限网络命令复用 P2 更新器与档案、计分模块，未修改上游算法。图标为 Lucide，浏览器摘要和深比较使用 @noble/hashes、fast-deep-equal。Rust 依赖见 desktop/Cargo.lock。Release 随附 THIRD-PARTY.txt、HHWX 的许可和原始声明。
+GBP-Team 0.3 延续 AGPL-3.0-only。新增 desktop 的 Windows Tauri 宿主、ui 的 TypeScript 界面和 Worker、构建与验收脚本。P3 通过本地存储接口和受限网络命令复用 P2 更新器与档案、计分模块，未修改上游算法。界面控件图标为 Lucide，浏览器摘要和深比较使用 @noble/hashes、fast-deep-equal。Rust 依赖见 desktop/Cargo.lock。Release 随附 THIRD-PARTY.txt、HHWX 的许可和原始声明。
 
 发布包不含个人档案、截图和用户缓存。构建用种子来自 HHWX 国服公共快照，图片运行时按需访问 Bestdori。当前仅作本机交付，对外发布前应核实数据再分发条件并提供对应完整源码与构建材料。
 
@@ -38,4 +38,4 @@ GBP-Team 0.4.0 延续 AGPL-3.0-only。修改 vendor/hhwx/crates/bandori-medley-s
 
 更新本地档案保护、界面布局、窗口适配、图标构建和桌面测试。沿用上述 HHWX 代码、修改说明及许可，未修改配队公式和搜索算法。
 
-本机体验图标来自用户提供的 logo.png，含角色形象，未核实公开分发授权。原图与生成的 local.ico 均不纳入源码发布。默认构建使用仓库的 icon.ico。公开发布前须核对 EXE、窗口、安装包及截图使用的图标和游戏素材，排除 local-only 目录及所有用户数据。
+应用图标 `desktop/icons/icon.ico` 来自项目所有者提供的 `logo.png`（SHA-256：166E31A07BD5BDFF5E033010E8EF0E95765D77E834052CDD94FA07ADEFAA2825），保留原始心心（弦卷心）形象与透明背景，仅等比缩放并封装为多尺寸 ICO。角色及图像权利归相应权利人所有。项目代码的 AGPL-3.0-only 许可不授予该素材的使用或再分发权。公开分发许可尚未核实，开源前须核查源码、二进制包及截图中的素材授权范围。

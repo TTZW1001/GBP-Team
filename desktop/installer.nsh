@@ -19,3 +19,12 @@
     ${EndIf}
   ${EndIf}
 !macroend
+
+!macro NSIS_HOOK_POSTINSTALL
+  ; Notify Explorer about replaced icons without clearing the system cache.
+  ; SHCNE_UPDATEITEM, SHCNF_PATHW | SHCNF_FLUSHNOWAIT
+  System::Call 'shell32::SHChangeNotify(i 0x2000, i 0x2005, w "$INSTDIR\${MAINBINARYNAME}.exe", p 0)'
+  System::Call 'shell32::SHChangeNotify(i 0x2000, i 0x2005, w "$INSTDIR\uninstall.exe", p 0)'
+  System::Call 'shell32::SHChangeNotify(i 0x2000, i 0x2005, w "$SMPROGRAMS\${PRODUCTNAME}.lnk", p 0)'
+  System::Call 'shell32::SHChangeNotify(i 0x2000, i 0x2005, w "$DESKTOP\${PRODUCTNAME}.lnk", p 0)'
+!macroend

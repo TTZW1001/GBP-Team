@@ -1,24 +1,24 @@
 """Package an explicit allowlist. Never recurse into an existing portable directory."""
 from pathlib import Path
-import io,tempfile,hashlib,json,struct,subprocess,zipfile,sys
+import io,tempfile,hashlib,json,struct,subprocess,zipfile
 root=Path(__file__).resolve().parents[1]
 release=root/'release'
-if '--local-icon' in sys.argv:
-    release=release/'local-only'
 exe=root/'desktop/target/release/GBP-Team.exe'
 content={'GBP-Team.exe':exe.read_bytes()}
-# Fail closed if the previous build used a different icon than the requested package.
-ico = (root/'desktop/icons'/('local.ico' if '--local-icon' in sys.argv else 'icon.ico')).read_bytes()
-for index in range(int.from_bytes(ico[4:6], 'little')):
-    size, offset = struct.unpack_from('<II', ico, 14 + index * 16)
-    if not size or ico[offset:offset+size] not in content['GBP-Team.exe']:
-        raise SystemExit('Icon mismatch. Run build.ps1 for the intended distribution.')
+def verify_icon(binary,name):
+    ico=(root/'desktop/icons/icon.ico').read_bytes()
+    count=int.from_bytes(ico[4:6],'little')
+    if not count: raise SystemExit('Missing icon frames')
+    for index in range(count):
+        size,offset=struct.unpack_from('<II',ico,14+index*16)
+        if not size or offset+size>len(ico) or ico[offset:offset+size] not in binary:
+            raise SystemExit(f'Icon mismatch in {name} (frame {index})')
+
+verify_icon(content['GBP-Team.exe'],'GBP-Team.exe')
 for path in ['README.md','LICENSE','NOTICE.md','vendor/hhwx/LICENSE','vendor/hhwx/NOTICE.md','vendor/hhwx/NOTICE.zh-CN.md','docs/acceptance.md']:
     content[path]=(root/path).read_bytes()
 for path in ['CHANGELOG.md','docs/windows.md','docs/profile-update.md','docs/research/account-sync.md','docs/manual-check.md']:
     content[path]=(root/path).read_bytes()
-if '--local-icon' in sys.argv:
-    content['LOCAL-ONLY.txt']='仅供本机体验，图标版权未核实，请勿分发。'.encode('utf8')
 notices=[]
 for package in ['@noble/hashes','fast-deep-equal','lucide']:
     notices.extend([package,(root/'node_modules'/package/'LICENSE').read_text(encoding='utf8')])
@@ -50,13 +50,12 @@ with tempfile.TemporaryDirectory(dir=desktop/'target') as tmp:
         path.write_bytes(data)
         resources[path.relative_to(desktop).as_posix()]=rel
     bundle={'resources':resources}
-    if '--local-icon' in sys.argv:
-        bundle['windows']={'nsis':{'installerIcon':'icons/local.ico','uninstallerIcon':'icons/local.ico'}}
     cli=root/'node_modules/@tauri-apps/cli/tauri.js'
     setup=exe.parent/'bundle/nsis'/f"GBP-Team_{version}_x64-setup.exe"
     subprocess.run(['node',str(cli),'bundle','--ci','--bundles','nsis','--no-binary-patching',
                     '--config',json.dumps({'bundle':bundle})],cwd=desktop,check=True)
     installer=setup.read_bytes()
+    verify_icon(installer,setup.name)
     if not installer.startswith(b'MZ'): raise SystemExit('Invalid setup')
 
 release.mkdir(exist_ok=True,parents=True)
