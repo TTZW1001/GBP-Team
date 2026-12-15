@@ -6,6 +6,7 @@ export {
   exportBestdoriGameProfilePayload,
   calculateFixedTeamParameters,
   buildSearchRoster,
+  getEventPointFormula,
 } from "./upstream";
 export * from "./search";
 export { toBandoriEventSummary } from "./upstream";

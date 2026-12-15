@@ -386,3 +386,81 @@ test("event point displayed for a fixed placement and result", () => {
   assert.deepEqual(win.best.cardIds, lose.best.cardIds);
   assert.ok(win.best.settlement.eventPoint > lose.best.settlement.eventPoint);
 });
+
+const freeVs = {
+  objective: "control",
+  eventId: 332,
+  liveType: "free",
+  song,
+  currentPt: 0,
+};
+
+test("CN versus Free LIVE uses event power once and exact regular-score bounds", () => {
+  const request = { ...freeVs, targetPt: 107, finishOnly: true };
+  const { single, versusFormula } = prepare(data, library, request).input;
+  assert.equal(versusFormula, null);
+  assert.deepEqual(single.eventRule, {
+    kind: "normal",
+    base: 100,
+    divisor: 9750,
+    formula: 2,
+  });
+  assert.ok(single.pointBonusRates.every((x) => x === 0));
+  const [s] = solve(request).segments;
+  assert.deepEqual([s.minScore, s.maxScore, s.endPt], [68250, 77999, 107]);
+  assert.ok(s.totalPower > s.regular.power);
+  const pts = (score) =>
+    100 + Math.floor((score * s.totalPower) / (9750 * s.regular.power));
+  const { minScore, maxScore } = s.regular;
+  assert.deepEqual(
+    [minScore - 1, minScore, maxScore, maxScore + 1].map(pts),
+    [106, 107, 107, 108],
+  );
+  assert.equal(solve({ ...request, targetPt: 99 }).status, "impossible");
+});
+
+test("Free LIVE does not leak ranking, old rules, or unearned bonuses", () => {
+  const request = { ...freeVs, targetPt: 107 };
+  for (const overrides of [
+    { placement: 4 },
+    { eventId: 324 },
+    { objective: "pt" },
+  ])
+    assert.throws(() => prepare(data, library, { ...request, ...overrides }));
+  const old = structuredClone(data.events[332]);
+  old.startAt[3] = data.events[1].startAt[3];
+  assert.throws(
+    () =>
+      prepare(
+        { ...data, events: { ...data.events, 332: old } },
+        library,
+        request,
+      ),
+    /旧版/,
+  );
+  const job = prepare(data, library, request);
+  for (const card of job.input.single.cards) card.eventParameter = [0, 0, 0];
+  const s = {
+    memberInstanceIds: [0, 1, 2, 3, 4],
+    configurationIndex: 0,
+    totalPower: 15000,
+    minScore: 9750,
+    maxScore: 19499,
+  };
+  present(data, request, job, { segments: [s] });
+  assert.deepEqual(s.regular, {
+    power: 15000,
+    minScore: 9750,
+    maxScore: 19499,
+  });
+});
+
+test("versus Free LIVE retains optional CN AUTO and boost models", () => {
+  const auto = solve({ ...freeVs, targetPt: 103, autoRemaining: 1 });
+  assert.equal(auto.segments[0].playMode, "auto");
+  assert.equal(auto.autoUsed, 1);
+  assert.equal(solve({ ...freeVs, targetPt: 103 }).status, "impossible");
+  const [boosted] = solve({ ...freeVs, targetPt: 540 }).segments;
+  assert.equal(boosted.boost, 1);
+  assert.equal(boosted.ptPerPlay, 540);
+});

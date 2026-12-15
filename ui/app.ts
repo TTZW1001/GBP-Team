@@ -318,13 +318,16 @@ function songFields(suffix: string) {
 }
 function scope() {
   const type = d.events[q.event]?.type,
-    vs = ["versus", "festival"].includes(type),
+    rankedEvent = ["versus", "festival"].includes(type),
     medley = type === "medley",
     control = q.mode === "control",
     pt = q.mode === "pt",
     power = q.mode === "power";
-  const live = vs
-    ? "versus"
+  const canChoose = control && d.events[q.event]?.freeVersus;
+  // Older saved queries used live=free even for ranked rooms.
+  const vs = rankedEvent && !(canChoose && q.versusControl === "free");
+  const live = rankedEvent
+    ? (vs ? "versus" : "free")
     : medley
       ? "free"
       : q.live === "challenge" && type !== "challenge"
@@ -333,27 +336,29 @@ function scope() {
   const unsupported =
     (type && !Object.hasOwn(types, type)) ||
     (control && ["multi", "challenge"].includes(live));
-  return { type, vs, medley, control, pt, power, live, unsupported };
+  return { type, vs, canChoose, medley, control, pt, power, live, unsupported };
 }
 function calculator() {
-  const { type, vs, medley, control, pt, power, live, unsupported } = scope();
+  const { type, vs, canChoose, medley, control, pt, power, live, unsupported } = scope();
   const e = d.events[q.event],
     need = (pt || control) && !e;
-  const lives = vs
-    ? { versus: types[type] + "演出" }
-    : medley
-      ? {
-          free: control
-            ? "自由 · 首曲提前结算"
-            : power
-              ? "自由演出"
-              : "自由组曲",
-        }
-      : {
-          free: "自由演出",
-          multi: "协力演出",
-          ...(type === "challenge" ? { challenge: "挑战演出 · 消耗 CP" } : {}),
-        };
+  const lives = canChoose
+    ? { free: "自由演出", versus: "竞演演出" }
+    : vs
+      ? { versus: types[type] + "演出" }
+      : medley
+        ? {
+            free: control
+              ? "自由 · 首曲提前结算"
+              : power
+                ? "自由演出"
+                : "自由组曲",
+          }
+        : {
+            free: "自由演出",
+            multi: "协力演出",
+            ...(type === "challenge" ? { challenge: "挑战演出 · 消耗 CP" } : {}),
+          };
   const automatic = control && q.selection === "auto";
   const label = unsupported
     ? "未支持此活动或场次"
@@ -361,11 +366,15 @@ function calculator() {
       ? "请选择活动"
       : medley && control
         ? "仅首曲提前结算"
-        : vs && control
-          ? "普通自由 LIVE 的活动 Pt 规则未核实"
-          : live === "multi"
-            ? "按指定队友条件估算"
-            : "";
+        : type === "versus" && control
+          ? !vs
+            ? "按通常得分控分 · 用火及 AUTO 待实测"
+            : "按所选名次计算"
+          : vs && control
+            ? "团队活动的自由演出规则待核实"
+            : live === "multi"
+              ? "按指定队友条件估算"
+              : "";
   const spots = control
     ? type === "festival"
       ? { 5: "第 5 名" }
@@ -384,7 +393,7 @@ function calculator() {
     .join("")}</div>
  <form id="calc"><fieldset ${working ? "disabled" : ""}><div class="grid">
  ${picker("event", "活动", e ? `#${q.event}　${e.name}` : need ? "选择活动" : "无活动", "wide")}
- ${choice("live", "演出模式", live, lives)}
+ ${choice(canChoose ? "versusControl" : "live", "演出模式", live, lives)}
  ${control ? choice("selection", "选曲方式", q.selection || "fixed", { fixed: "指定歌曲", auto: "自动选曲" }) : ""}
  ${!power && !automatic ? songFields("") + (medley && !control ? songFields("2") + songFields("3") : "") : ""}
  ${control ? num("current", "当前 Pt", q.current) + num("target", "目标 Pt", q.target) + (vs ? "" : num("auto", "剩余 AUTO 次数", q.auto, 0, 100)) : ""}
@@ -519,6 +528,10 @@ function resultBox(rec: any) {
       )}</div>${t.supportCardIds?.length ? `<p>支援　${t.supportCardIds.map((id) => esc(char(id)) + " #" + id).join("　")}</p>` : ""}`;
   const items = (s: any) =>
     `<div class="items">区域道具　${s.areaItemIds?.map((id) => esc(d.items[id]?.name || "#" + id) + (rec.levels[id] ? " Lv." + rec.levels[id] : "")).join("　") || "无"}</div>`;
+  const scoreRange = (s: any) => `${fmt(s.minScore)} – ${s.maxScore == null ? "不限" : fmt(s.maxScore)}`;
+  const stageScore = (s: any) => s.regular
+    ? `<p><strong>通常得分（估算） ${scoreRange(s.regular)}</strong>　普通综合力 ${fmt(s.regular.power)}</p><p>活动分数 ${scoreRange(s)}　竞演综合力 ${fmt(s.totalPower)}</p>`
+    : `<p>得分区间 ${scoreRange(s)}　综合力 ${fmt(s.totalPower)}</p>`;
   const end = segments.at(-1)?.endPt ?? query.current;
   return `<article><header><strong data-decision="${esc(r.decision)}">${esc(r.coverage && r.decision === "candidate" ? "已找到可行路线 · 未证明最优" : decisions[r.decision])}${r.reason === "timed_out" ? " · 超时" : r.reason === "cancelled" ? " · 已取消" : ""}</strong><small title="按给定条件计算，国服实机结算尚未校准">模型结果 · 实服待验证</small></header>${coverageText(r)}
  ${
@@ -530,7 +543,7 @@ function resultBox(rec: any) {
  ${
    ctrl
      ? `<div class="metrics">${metric("累计 Pt", fmt(end))}${metric("剩余差值", fmt(query.target - end))}${metric("总局数", fmt(r.plays))}${metric("总火耗", fmt(r.fireUsed))}${metric("AUTO", fmt(r.autoUsed))}${rec.durationMs ? metric("预计演出", duration(rec.durationMs)) : ""}${metric("换队", fmt(r.changes))}</div>
- ${segments.map((s, i) => `<div class="segment"><header><strong>${i + 1} · ${esc(s.name || d.songs[s.songId || rec.request.song?.songId]?.name)}　${esc((s.difficulty || rec.request.song?.difficulty || "").toUpperCase())} Lv.${s.level || "—"}</strong><span>${s.phase === "route" ? "" : s.phase === "finish" ? "收尾" : "逼近"}　${s.playMode === "manual" ? "手动" : "AUTO"} · ${s.boost} 火</span></header><div class="yield">+${fmt(s.ptPerPlay)} Pt × ${s.plays} 局　→　累计 ${fmt(s.endPt)} Pt</div><p>得分区间 ${fmt(s.minScore)} – ${s.maxScore == null ? "不限" : fmt(s.maxScore)}　综合力 ${fmt(s.totalPower)}</p>${team(s)}${items(s)}</div>`).join("")}${record && !profiles.some((p) => p.id === record.profile) ? "" : `<div class="line replan">${num("actual", "实际累计 Pt", query.current)}${rec.request.liveType === "versus" ? "" : num("leftAuto", "当前剩余 AUTO", query.auto, 0, 100)}${r.coverage ? optional("leftFire", "当前剩余火数", query.fireLimit, 99999999) : ""}${btn("replan", "重新规划", RotateCcw, "", working ? "disabled" : "")}</div>`}`
+ ${segments.map((s, i) => `<div class="segment"><header><strong>${i + 1} · ${esc(s.name || d.songs[s.songId || rec.request.song?.songId]?.name)}　${esc((s.difficulty || rec.request.song?.difficulty || "").toUpperCase())} Lv.${s.level || "—"}</strong><span>${s.phase === "route" ? "" : s.phase === "finish" ? "收尾" : "逼近"}　${s.playMode === "manual" ? "手动" : "AUTO"} · ${s.boost} 火</span></header><div class="yield">+${fmt(s.ptPerPlay)} Pt × ${s.plays} 局　→　累计 ${fmt(s.endPt)} Pt</div>${stageScore(s)}${team(s)}${items(s)}</div>`).join("")}${record && !profiles.some((p) => p.id === record.profile) ? "" : `<div class="line replan">${num("actual", "实际累计 Pt", query.current)}${rec.request.liveType === "versus" ? "" : num("leftAuto", "当前剩余 AUTO", query.auto, 0, 100)}${r.coverage ? optional("leftFire", "当前剩余火数", query.fireLimit, 99999999) : ""}${btn("replan", "重新规划", RotateCcw, "", working ? "disabled" : "")}</div>`}`
      : ""
  }
  ${r.reason && !["timed_out", "cancelled"].includes(r.reason) ? `<p>${esc(({ partial_cache: "仅覆盖已有缓存", bounded_search: "搜索未穷尽", memory_exhausted: "内存预算已用完" } as Bag)[r.reason] || r.reason)}</p>` : ""}</article>`;
@@ -1142,7 +1155,11 @@ async function click(key: string) {
       return;
     case "take":
       q[pickKey] = +id;
-      if (pickKey === "event") q.live = "free";
+      if (pickKey === "event") {
+        q.live = "free";
+        if (q.mode === "control" && d.events[q.event]?.freeVersus)
+          q.versusControl ??= "free";
+      }
       if (pickKey.startsWith("song")) {
         const k = pickKey.replace("song", "diff"),
           levels = d.songs[id].levels;

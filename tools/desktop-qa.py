@@ -162,6 +162,11 @@ def launch(t,again=False):
             act('mode:power');act('mode:score')
             act('mode:pt');event(326);name('place').select_option('2')
             act('mode:control');assert name('place').input_value()=='5'
+            name('versusControl').select_option('free')
+            assert not name('place').count()
+            assert name('auto').is_visible()
+            name('versusControl').select_option('versus')
+            assert name('place').input_value()=='5'
             event(330);name('live').select_option('multi')
             assert p.locator('#calc .primary').is_disabled()
             name('live').select_option('free')

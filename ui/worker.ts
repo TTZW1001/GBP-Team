@@ -18,6 +18,7 @@ import { manifest, commit, mount } from "./cache";
 import { openDB } from "./storage";
 import {
   buildSearchRoster,
+  getEventPointFormula,
   calculateFixedTeamParameters,
   toBandoriEventSummary,
   importLibrary,
@@ -78,8 +79,11 @@ function summary(sync: any, m: any) {
     chartRows: charts.rows,
     events: map(
       data.events,
-      (e) =>
+      (e, id) =>
         e.startAt[3] && {
+          freeVersus:
+            e.eventType === "versus" &&
+            getEventPointFormula(toBandoriEventSummary(String(id), e), 3) === 2,
           name: cn(e.eventName),
           type: e.eventType,
           start: +e.startAt[3],

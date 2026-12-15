@@ -90,13 +90,17 @@ export function prepare(
   const live = r.liveType ?? (vs ? "versus" : "free");
   const control = objective === "control",
     points = objective === "pt";
+  const freeVersus = control && type === "versus" && live === "free";
+  const ranked = vs && !freeVersus;
+  if (freeVersus && r.placement !== undefined)
+    throw Error("自由演出不使用名次");
   if (control && r.boost !== undefined)
     throw Error("Use finishOnly and allowAutoFinishBoost to control boosts");
   if ((control || points) && !event) throw Error("Event required");
   if (!["free", "multi", "versus", "challenge"].includes(live))
     throw Error("Unknown live type");
   if (
-    vs !== (live === "versus") ||
+    ranked !== (live === "versus") ||
     (live === "challenge" && type !== "challenge") ||
     (medley && live !== "free")
   )
@@ -135,7 +139,7 @@ export function prepare(
     !["win", "lose"].includes(r.festivalResult!)
   )
     throw Error("Specify festival result");
-  if (control && type === "versus" && ![4, 5].includes(r.placement!))
+  if (control && type === "versus" && ranked && ![4, 5].includes(r.placement!))
     throw Error("Control requires placement 4 or 5");
   if (
     control &&
@@ -143,15 +147,17 @@ export function prepare(
     ((r.placement ?? 5) !== 5 || (r.festivalResult ?? "lose") !== "lose")
   )
     throw Error("Festival control: loss in fifth only");
-  if (control && vs && (r.autoRemaining || r.allowAutoFinishBoost))
+  if (control && ranked && (r.autoRemaining || r.allowAutoFinishBoost))
     throw Error("AUTO unavailable");
   integer(r.boost ?? 0, "boost", 3);
   const formula = getEventPointFormula(event, 3);
+  if (freeVersus && formula !== 2)
+    throw Error("旧版竞演活动暂不支持自由演出控分");
   const settings: SingleSettings = {
     eventType: type as SingleSettings["eventType"],
     liveType: live,
     eventFormula: formula,
-    target: (points || control) && !vs && !medley ? "eventPoint" : "score",
+    target: (points || control) && !ranked && !medley ? "eventPoint" : "score",
     resultLimit: 1,
     liveBoostCount: r.boost ?? 0,
     challengeCpCost: r.cp,
@@ -217,6 +223,10 @@ export function prepare(
     settings,
     scoreControl: control,
   });
+  // Versus cards already carry their event power. Search in event-score
+  // units so the native planner can reuse its ordinary integer Pt bins.
+  if (freeVersus)
+    input.eventRule = { kind: "normal", base: 100, divisor: 9750, formula };
   if (!control) return job(settings.target === "score" ? "score" : "pt", input);
   return job("control", {
     single: input,
@@ -226,11 +236,32 @@ export function prepare(
     allowAutoFinishBoost: r.allowAutoFinishBoost ?? false,
     autoRemaining: integer(r.autoRemaining ?? 0, "autoRemaining", 100),
     server: "cn",
-    versusFormula: type === "versus" ? formula : null,
-    versusPlacement: type === "versus" ? r.placement : undefined,
+    versusFormula: type === "versus" && ranked ? formula : null,
+    versusPlacement: type === "versus" && ranked ? r.placement : undefined,
     festivalFormula: type === "festival" ? formula : undefined,
     medleyFirstSong: medley,
   });
+}
+
+// Invert the inclusive event-score window for the player's regular score.
+// Use integer micro-power (same precision as power search) to avoid losing
+// one point when the lower endpoint is exactly divisible.
+function regularWindow(segment: any, cards: any[]) {
+  const extra = segment.memberInstanceIds.reduce(
+    (sum: number, id: number) =>
+      sum + cards[id].eventParameter.reduce((a: number, b: number) => a + b, 0),
+    0,
+  );
+  const event = BigInt(Math.round(segment.totalPower * 1e6));
+  const normal = BigInt(Math.round((segment.totalPower - extra) * 1e6));
+  if (normal <= 0n || event < normal) throw Error("无法核对队伍综合力");
+  const first = (score: number) =>
+    Number((BigInt(score) * normal + event - 1n) / event);
+  return {
+    power: Number(normal) / 1e6,
+    minScore: first(segment.minScore),
+    maxScore: segment.maxScore == null ? null : first(segment.maxScore + 1) - 1,
+  };
 }
 
 export function present(
@@ -263,6 +294,12 @@ export function present(
       for (const team of s.teams) team.cardIds = ids(team.memberInstanceIds);
       return;
     }
+    if (
+      r.objective === "control" &&
+      event?.eventType === "versus" &&
+      r.liveType === "free"
+    )
+      s.regular = regularWindow(s, input.cards);
     s.cardIds = ids(s.memberInstanceIds);
     if (s.supportInstanceIds) s.supportCardIds = ids(s.supportInstanceIds);
     if (r.objective === "pt") {
