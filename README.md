@@ -1,4 +1,4 @@
-# GBP-Team v0.4.3
+# GBP-Team v0.5.0
 
 Windows x64 本地配队助手，支持国服最高综合力、最高演出得分、最高活动 Pt 和精确控分。使用 HHWX 或 Bestdori 档案，计算在本机完成。暂不支持[独立官服登录和库存同步](docs/research/account-sync.md)。
 
@@ -10,8 +10,8 @@ Windows x64 本地配队助手，支持国服最高综合力、最高演出得�
 
 | 本地构建产物 | 使用方式 |
 |---|---|
-| `release/GBP-Team-v0.4.3-win64-setup.exe` | 当前用户安装，可自选路径。升级时沿用原目录，卸载默认保留数据。 |
-| `release/GBP-Team-v0.4.3-win64-portable.zip` | 完整解压至可写目录，启动 `GBP-Team.exe`。升级时合并目录，保留 `portable.flag` 和 `UserData`。 |
+| `release/GBP-Team-v0.5.0-win64-setup.exe` | 当前用户安装，可自选路径。升级时沿用原目录，卸载默认保留数据。 |
+| `release/GBP-Team-v0.5.0-win64-portable.zip` | 完整解压至可写目录，启动 `GBP-Team.exe`。升级时合并目录，保留 `portable.flag` 和 `UserData`。 |
 
 1. 在「个人卡库」导入国服 HHWX 或 Bestdori JSON。文件导入会新建档案。按 Ctrl+V 粘贴 HHWX 档案可先比较差异再更新。备份建议导出 HHWX，以保留养成分项。
 2. 在「游戏数据」下载需要的谱面。等级留空可补齐全部缺失谱面。自动选曲只搜索已缓存的合格谱面。离线前请先补齐谱面和所需图片。

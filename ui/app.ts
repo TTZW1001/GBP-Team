@@ -20,6 +20,7 @@ import {
   Search,
   Target,
   Trophy,
+  CircleQuestionMark,
   ChartNoAxesColumn,
   Star,
   ChevronRight,
@@ -338,6 +339,50 @@ function scope() {
     (control && ["multi", "challenge"].includes(live));
   return { type, vs, canChoose, medley, control, pt, power, live, unsupported };
 }
+// See single_event.rs and score_control_teams.rs (points_at).
+const controlRules = [
+  ["普通 / 任务 Live", "普通基础 = 50 + ⌊得分 ÷ 10000⌋",
+    "任务基础 = 120 + ⌊得分 ÷ 15000⌋",
+    "单局 Pt = (⌊基础 × 加成倍率⌋ + 副队奖励) × 火倍率",
+    "仅任务 Live 计入副队奖励，取副队综合力除以 3000 的整数部分。旧版任务用 40 和 10000。"],
+  ["EX 试炼", "自由演出", "基础 = 130 + ⌊得分 ÷ 26000⌋",
+    "单局 Pt = ⌊基础 × 加成倍率⌋ × 火倍率", "旧版试炼用 40 和 13000。"],
+  ["挑战 Live（CP）", "自由演出", "基础 = 70 + ⌊得分 ÷ 50000⌋",
+    "单局 Pt = ⌊基础 × 加成倍率⌋ × 火倍率", "旧版用 20 和 25000。消耗 CP 的挑战演出不支持精确控分。"],
+  ["竞演 Live", "自由演出（仅新版）", "单局 Pt = (100 + ⌊活动分数 ÷ 9750⌋) × 火倍率",
+    "无名次。通常得分按综合力比例换算，仅供估算。用火及 AUTO 待实测。",
+    "竞演演出", "单局 Pt = (名次分 + ⌊得分 ÷ 6500⌋) × 火倍率",
+    "仅按第 4 名（123）或第 5 名（100）规划。旧版分别为 37 和 30，得分奖励按 5500 分段递减。"],
+  ["团队 LiveFes", "团队演出 · 败方第 5 名", "单局 Pt = (150 + ⌊得分 ÷ 6500⌋) × 火倍率",
+    "仅按这一结果规划。旧版基础为 60，得分奖励按 5500 分段递减。"],
+  ["组曲模式", "首曲提前结算", "单局 Pt = (30 + ⌊首曲得分 ÷ 18500⌋) × 火倍率",
+    "仅用于首曲结束后提前结算。完整三曲暂不支持精确控分。"],
+];
+function ruleDetail(i: number) {
+  return controlRules[i].slice(1).map(line =>
+    line.includes(" = ") ? `<p class="equation">${line}</p>` : `<p>${line}</p>`
+  ).join("");
+}
+function controlHelp() {
+  return `<div id="help-tabs" class="tabs">${btn("helpTab:0", "使用提示", null, "selected", 'aria-pressed="true"')}${btn("helpTab:1", "计算公式", null, "", 'aria-pressed="false"')}</div>
+  <section id="help-tips">
+    <strong>控分结果仅供参考，实际得分和 Pt 以游戏结算为准。</strong>
+    <ul>
+      <li>更新当前档案，核对最新卡库、角色养成和区域道具。</li>
+      <li>在「游戏数据」更新数据，确认所需歌曲的谱面已缓存完整。</li>
+      <li>核对活动类型、演出模式、当前和目标 Pt、剩余火数及 AUTO 次数。</li>
+    </ul>
+    <p>手动容错仅考虑全连且 GREAT 不超过设定次数的情况。AUTO、竞演自由演出、组曲及特殊活动规则仍有模型限制。</p>
+    <p>得分或 Pt 有偏差时，请用最新累计 Pt、剩余火数和 AUTO 次数重新规划。</p>
+  </section>
+  <section id="help-formulas" hidden>
+    <strong>模型公式 · 待国服实机校准</strong>
+    <p>⌊ ⌋ 表示向下取整。0 / 1 / 2 / 3 火对应 1 / 5 / 10 / 15 倍。加成倍率为 1 加成员 Pt 加成率。</p>
+    <div class="rule-layout"><div id="help-rules">${controlRules.map(([name], i) => btn("helpRule:" + i, name, null, "plain", `aria-pressed="${i === 0}"`)).join("")}</div>
+    <div id="help-detail" aria-live="polite">${ruleDetail(0)}</div></div>
+    <small>主公式按新版规则展示。旧活动按活动开始时间选用对应规则，得分奖励可能封顶或分段递减。协力暂不支持控分。</small>
+  </section>`;
+}
 function calculator() {
   const { type, vs, canChoose, medley, control, pt, power, live, unsupported } = scope();
   const e = d.events[q.event],
@@ -390,7 +435,7 @@ function calculator() {
         working ? "disabled" : "",
       ),
     )
-    .join("")}</div>
+    .join("")}${control ? btn("controlHelp", "", CircleQuestionMark, "help-trigger", 'aria-label="精确控分说明" aria-haspopup="dialog" title="精确控分说明"') : ""}</div>
  <form id="calc"><fieldset ${working ? "disabled" : ""}><div class="grid">
  ${picker("event", "活动", e ? `#${q.event}　${e.name}` : need ? "选择活动" : "无活动", "wide")}
  ${choice(canChoose ? "versusControl" : "live", "演出模式", live, lives)}
@@ -568,8 +613,9 @@ function resultBox(rec: any) {
  ${r.reason && !["timed_out", "cancelled"].includes(r.reason) ? `<p>${esc(({ partial_cache: "仅覆盖已有缓存", bounded_search: "搜索未穷尽", memory_exhausted: "内存预算已用完" } as Bag)[r.reason] || r.reason)}</p>` : ""}</article>`;
 }
 function library() {
-  if (!view) return `<div class="empty">${icon(Layers, 32)}暂无个人档案</div>`;
-  return `<div class="line spread"><span>${view.cards.length} 张卡牌　<small>${esc(active.source)}${active.refreshed ? " · " + esc(time(active.refreshed)) : ""}</small></span><div class="flex">${active.previous ? btn("undoProfile", "撤销更新", RotateCcw) : ""}${btn("rename", "重命名", Pencil)}${btn("export", "导出", ArrowUpFromLine)}${btn("remove", "删除", Trash2)}</div></div>
+  const hint = `<p class="import-hint">推荐从 HHWX 导出完整国服档案（JSON）。用「导入档案」新建，或选中已有 HHWX 档案后用「粘贴档案」核对差异并更新。</p>`;
+  if (!view) return `${hint}<div class="empty">${icon(Layers, 32)}暂无个人档案</div>`;
+  return `${hint}<div class="line spread"><span>${view.cards.length} 张卡牌　<small>${esc(active.source)}${active.refreshed ? " · " + esc(time(active.refreshed)) : ""}</small></span><div class="flex">${active.previous ? btn("undoProfile", "撤销更新", RotateCcw) : ""}${btn("rename", "重命名", Pencil)}${btn("export", "导出", ArrowUpFromLine)}${btn("remove", "删除", Trash2)}</div></div>
  <div class="tabs">${["卡牌", "区域道具", "角色养成"].map((v, i) => btn("tab:" + i, v, null, i === tab ? "selected" : "")).join("")}</div>
  ${
    tab === 0
@@ -1074,6 +1120,22 @@ async function click(key: string) {
     if (page === 2) void stats().catch(notify);
     record = null;
     render(true);
+    return;
+  }
+  if (op === "controlHelp") {
+    dialog("精确控分说明", controlHelp());
+    return;
+  }
+  if (op === "helpTab" || op === "helpRule") {
+    const tabs = op === "helpTab";
+    $$(tabs ? "#help-tabs button" : "#help-rules button").forEach((b, i) => {
+      b.setAttribute("aria-pressed", String(i === +id));
+      if (tabs) b.classList.toggle("selected", i === +id);
+    });
+    if (tabs) {
+      $("#help-tips").hidden = id !== "0";
+      $("#help-formulas").hidden = id !== "1";
+    } else $("#help-detail").innerHTML = ruleDetail(+id);
     return;
   }
   if (op === "close") {

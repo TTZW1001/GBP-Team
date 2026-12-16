@@ -806,3 +806,25 @@ output { pointer-events: none; }
   .results { margin-top: 14px; }
   dialog .thumb.full { max-height: 31vh; }
 }
+
+.import-hint { color: var(--muted); margin: 0 0 14px; }
+.modes .help-trigger { margin-left: calc(2px - clamp(18px, 3vw, 44px)); }
+.modes .help-trigger svg { display: block; width: 16px; }
+@media (max-width: 1040px) {
+  .modes:has(.help-trigger) { justify-content: flex-start; gap: 10px; }
+  .modes .help-trigger { margin-left: -10px; }
+}
+dialog:has(#help-tabs) { width: min(660px, 94vw); }
+#help-tips ul { padding-left: 20px; }
+#help-tips li { margin: 6px 0; }
+.rule-layout {
+  display: grid;
+  grid-template-columns: 135px minmax(0, 1fr);
+  gap: 16px;
+  margin: 16px 0;
+}
+#help-rules { border-right: 1px solid var(--line); padding-right: 8px; }
+#help-rules button { width: 100%; justify-content: flex-start; height: 36px; }
+#help-rules [aria-pressed=true] { background: var(--hover); font-weight: 600; }
+#help-detail p { margin: 0 0 8px; }
+#help-detail .equation { color: var(--ink); font-weight: 600; }
