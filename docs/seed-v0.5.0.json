@@ -1,0 +1,57 @@
+{
+  "server": "cn",
+  "files": {
+    "chart/2/expert": "a2d4753d246214a6347904f584581c55b7d73644374fb3ed2a6c737901a8f16b",
+    "events": "5acba7d24c31cedd707dcbc586001430611f2772b7abe6a38edf9d06b519e645",
+    "skills": "cfd3278fb9364cb365948413b36013bdee7fcf3bf8bd63f839c8a76295249616",
+    "chart/3/expert": "af2e7b6570610b3d673ec0bd59832a2dc9a674fdb4fd8786d9e42b3cdadce1ae",
+    "characters": "b30d0ab844a1f88348d707913d87170abb9cae46752a0ecdbeff2787846959b1",
+    "chart/1/expert": "c9ea3411035e5bfc821e6372a3bab377bc136046bc6db1458da58524bc7f517f",
+    "music": "866fde3871b4f18acb3e6b2fe1292ab93420aca20f5e62ea4c3c33d5efad64ca",
+    "areaItems": "4159c58e4a6717f720c892583c4d7c76f219b0fe4dc642352384edcc47ecd772",
+    "cards": "29e3cbea2e8f5da472827f3c04d0c3e962d9260f13968c3e8e380d7a3a0e6bdb"
+  },
+  "sources": {
+    "chart/2/expert": {
+      "sha256": "d2f7b5089c1d8826b263c373dde8529783cb7fe5ce29b58193567bd22e43b7da",
+      "url": "https://hhwx.org/api/bandori/charts/2/expert"
+    },
+    "events": {
+      "sha256": "90a4385a99886864b073130192fbfe8267899beccf097ddfe6cd1da7051658b1",
+      "url": "https://hhwx.org/api/bandori/master/events"
+    },
+    "skills": {
+      "sha256": "ce714b7a544ceedb3e20753530571a6603fb80a8a30cf847227b16dd2fe16ff3",
+      "url": "https://hhwx.org/api/bandori/master/skills"
+    },
+    "chart/3/expert": {
+      "sha256": "994eff1c1b11a23dc91f44447c8ed0ab9376f16f6e9624a0bb60fda3c9c3d69a",
+      "url": "https://hhwx.org/api/bandori/charts/3/expert"
+    },
+    "characters": {
+      "sha256": "18efe38e91a5949cb1461aaabc688b4fc37bf6fc87c9e0de1598654cc2e28a07",
+      "url": "https://hhwx.org/api/bandori/master/characters/main"
+    },
+    "chart/1/expert": {
+      "sha256": "55f3152fed32abc2d76351af693402260bcf690f5cf0bf7b5a338675470d095e",
+      "url": "https://hhwx.org/api/bandori/charts/1/expert"
+    },
+    "music": {
+      "sha256": "4447f03c755e5e167c00a98abdf5a921a362bfad250cc8ed4416c66c174577a0",
+      "url": "https://hhwx.org/api/bandori/master/music"
+    },
+    "areaItems": {
+      "sha256": "66392e50b4d7f719e2988b1cc737e05cffcc4bf452dc5525298898c2fd7c06eb",
+      "url": "https://hhwx.org/api/bandori/master/areaItems"
+    },
+    "cards": {
+      "sha256": "da1912ec35a7e7d86df74a0c6657a7014737fb4784994fef6a55d4e8152ba884",
+      "url": "https://hhwx.org/api/bandori/master/cards"
+    }
+  },
+  "masterVersions": {
+    "skills": "2026121413000000",
+    "characters": "2026121413000000",
+    "areaItems": "2026121413000000"
+  }
+}

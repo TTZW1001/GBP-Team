@@ -1,42 +1,82 @@
-# GBP-Team v0.5.0
+<div align="center">
+  <img src="docs/assets/kokoro.png" width="108" alt="心心 · GBP-Team">
+  <h1>GBP-Team</h1>
+  <p>《梦想协奏曲！少女乐团派对！》国服 Windows 本地配队与精确控分助手</p>
+  <p>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0--only-465366" alt="AGPL-3.0-only"></a>
+    <img src="https://img.shields.io/badge/Windows-x64-0078D4" alt="Windows x64">
+    <img src="https://img.shields.io/badge/version-v0.5.0-26734D" alt="v0.5.0">
+    <img src="https://img.shields.io/badge/Tauri-2-25687B" alt="Tauri 2">
+    <img src="https://img.shields.io/badge/Rust-1.98.0-984724" alt="Rust 1.98.0">
+  </p>
+  <p><a href="#download"><b>下载安装</b></a>　·　<a href="#start">快速开始</a>　·　<a href="CHANGELOG.md">更新记录</a>　·　<a href="https://github.com/TTZW1001/GBP-Team/issues">反馈问题</a></p>
+</div>
 
-Windows x64 本地配队助手，支持国服最高综合力、最高演出得分、最高活动 Pt 和精确控分。可从零手动建库，也可导入 HHWX 或 Bestdori 档案，计算在本机完成。暂不支持[独立官服登录和库存同步](docs/research/account-sync.md)。
+用自己的卡库比较阵容、查看演出收益，或从当前 Pt 规划到目标 Pt 的演出路线。卡库、历史和计算都留在本机。GBP-Team 是非官方玩家工具，不登录游戏，不提供自动演奏。
 
-[版本变化](CHANGELOG.md) · [安装与升级](docs/windows.md) · [档案更新](docs/profile-update.md) · [容错审查](docs/control-audit.md) · [体验清单](docs/manual-check.md)
+## 核心功能
 
-## 启动
+| 目标 | 可以查看 |
+| --- | --- |
+| 最高综合力 | 五人阵容、队长、站位与区域道具 |
+| 最高演出得分 | 指定歌曲、难度和演出条件下的模型期望分 |
+| 最高活动 Pt | 活动加成和对应场次的预计单局收益 |
+| 精确控分 | 指定歌曲或跨曲规划，比较局数、时长、火耗及换队次数 |
 
-两种版本共用心心图标和单实例。切换前请退出已运行的程序。运行需要 WebView2，无需 Node.js 或 Rust。
+可以手动建库、批量设置养成，也可导入 HHWX 或 Bestdori 档案。提前缓存所需谱面后，可以离线计算。
 
-| 本地构建产物 | 使用方式 |
-|---|---|
-| `release/GBP-Team-v0.5.0-win64-setup.exe` | 当前用户安装，可自选路径。升级时沿用原目录，卸载默认保留数据。 |
-| `release/GBP-Team-v0.5.0-win64-portable.zip` | 完整解压至可写目录，启动 `GBP-Team.exe`。升级时合并目录，保留 `portable.flag` 和 `UserData`。 |
+<a id="download"></a>
 
-1. 在「个人卡库」点「新建档案」，输入名称后点「添加卡牌」，也可直接导入国服 HHWX 或 Bestdori JSON。文件导入会新建档案。按 Ctrl+V 粘贴 HHWX 档案可先比较差异再更新。备份建议导出 HHWX，以保留养成分项。
-2. 在「游戏数据」下载需要的谱面。等级留空可补齐全部缺失谱面。自动选曲只搜索已缓存的合格谱面。离线前请先补齐谱面和所需图片。
-3. 在「配队计算」选择目标和条件。控分可指定歌曲或自动选曲。限定 ≤26 时只填最高等级 26。连打可固定道具，默认仅用当前等级已满的主队成员。实际收益偏离时，按最新累计 Pt、剩余火数和 AUTO 次数重新规划。
-4. 「历史记录」保留当时的结果。恢复参数后重新计算使用当前档案和公共数据。
+## 下载安装
 
-## 手动管理卡库
+**[GitHub Releases 下载页](https://github.com/TTZW1001/GBP-Team/releases)** · v0.5.0 尚未公开发布。发布后请从同一版本下载所需文件和 `SHA256SUMS.txt`。
 
-- 在国服卡牌中按卡名、角色、乐队、属性或星级筛选。点击一张或多张，可跨页选择，再点「添加所选」。已持有卡牌不会重复显示在添加列表。
-- 新卡默认等级和技能为 1，未特训、星光和剧情均为 0。添加时可勾选养成，也可对已有卡牌使用「批量养成」。仅提高勾选项，先特训再按对应上限升级。点击持有卡牌可单独编辑或确认移除。
-- 新档案没有区域道具和角色加成。在「区域道具」「角色养成」按实际情况设置。配队至少需要五名不同角色，控分默认仅用满级主队。
-- 手动添加不会生成获得时间。粘贴 HHWX 时，无法核对来源、缺卡或养成下降均只允许另建档案，原档案保留。请用 HHWX 格式备份分项养成。
+| Windows x64 | 使用方式 |
+| --- | --- |
+| `GBP-Team-v0.5.0-win64-setup.exe` | 运行安装向导，可自选目录，仅为当前用户安装 |
+| `GBP-Team-v0.5.0-win64-portable.zip` | 完整解压到可写目录，打开 `GBP-Team.exe` |
 
-## 如何理解结果
+需要 WebView2，无需安装 Node.js 或 Rust。可用 PowerShell 的 `Get-FileHash 文件名 -Algorithm SHA256` 核对摘要。
 
-- 最优和无解限于模型、筛选条件和搜索覆盖范围。超时或取消可能保留候选。「暂未找到」仍有解的可能。自动选曲默认依次比较局数、演出总时长、换队次数。
-- 手动全连容错要求剩余 AUTO 为 0。模型检查 AP 到指定 GREAT 数的保守分数范围，排除依赖连续判定的技能。容错可能漏掉可行队伍，不宣称最优或无解。断连、GOOD、BAD、MISS、技能触发时差及养成变化超出范围。关闭容错时 PERFECT 率只用于估算。
-- 竞演期间自由演出采用零火模型 `100 + floor(活动分数 / 9750)`。**通常得分与活动分数的综合力比例换算、局内显示口径、用火与 AUTO 尚未完成国服实机校准。** 通常得分窗口仅供参考。
-- 组曲 Pt 按固定曲序、每曲同火估算，控分仅支持首曲提前结算。竞演房控分限第 4、5 名，团队限败方第 5 名，均禁 AUTO。团队活动自由演出、协力和消耗 CP 控分暂未开放。其他计分及结算假设见[国服实机验收单](docs/acceptance.md)。
+## 软件界面
 
-## 存储和隐私
+以下为离线运行截图，使用合成档案，未加载在线卡图。
 
-标准版保存到本机 %LOCALAPPDATA%\local.gbp.team，便携版保存到程序旁的 UserData。实际路径见「设置」。保留 portable.flag 才会使用便携目录。升级前先退出并导出重要档案，切勿把用过的 UserData 一起分发。持久化使用 WebView2 的 IndexedDB 和 localStorage，未另行加密。
+![按活动 Pt 比较队伍和道具](docs/assets/team.png)
 
-档案、配队与历史在本机处理。联网更新只请求 HHWX 公共表和谱面、Bestdori 公共卡表。按需图片请求会向 Bestdori 暴露相应公共卡图资源名，取谱会暴露曲目和难度。关闭自动更新仍可手动更新和按需取资源。离线模式禁止新的联网请求，已经发送的请求可能继续完成。
+<details>
+<summary>查看跨曲规划所用的控分结果界面与卡库批量养成</summary>
+
+![指定歌曲的全连容错与目标分数区间](docs/assets/control.png)
+
+![手动卡库批量养成](docs/assets/library.png)
+
+</details>
+
+<a id="start"></a>
+
+## 快速开始
+
+1. **个人卡库**　新建档案，添加至少五名不同角色的卡牌。按实际情况设置等级、特训、技能、星光、剧情、区域道具和角色养成。新档案不预设加成。
+2. **已有档案**　也可导入国服 JSON。文件导入会新建档案。粘贴 HHWX 完整档案可先核对差异再更新。无法核对来源、缺卡或养成下降时仅可另建。详见[档案更新](docs/profile-update.md)。
+3. **游戏数据**　更新国服数据，补齐所需谱面。离线模式只使用本地资源，缺图仍可计算。
+4. **配队计算**　选择目标、活动和演出条件。自动选曲可按数字等级筛选，例如只填写最高等级 26。点击「开始计算」后查看结果。
+
+## 升级与数据保存
+
+- 安装版沿用原目录覆盖升级。数据默认位于 `%LOCALAPPDATA%\local.gbp.team`，卸载默认保留。
+- 便携版退出后合并目录，保留 `portable.flag` 和 `UserData`。请勿混装两种版本。
+- 升级前建议备份整个数据目录。单独导出 HHWX 格式可保留分项养成，不含历史和缓存。详见[Windows 安装与更新](docs/windows.md)。
+- 本地数据未额外加密。联网更新、取谱和按需加载图片会向数据源请求对应资源，包含曲目、难度或卡图资源名。可在设置中开启离线模式。
+
+## 精确控分与限制
+
+控分结果仅供参考，以实际结算为准。点击控分标签旁的问号可查看各活动的模型公式。
+
+- 自动选曲只搜索符合条件且已缓存的谱面。缓存不足或超时可能仅得到候选路线。「暂未找到」仍有解的可能。
+- 默认使用达到当前等级上限的主队卡牌。可固定道具，排除技能双押谱面。手动全连容错要求剩余 AUTO 为 0，仅覆盖模型内从 AP 到指定 GREAT 数的情况，不涵盖断连、MISS 或中途升级。
+- 竞演自由演出的通常得分换算、用火及 AUTO 仍待实机校准。竞演房控分限第 4、5 名，团队限败方第 5 名，组曲仅首曲提前结算。协力、消耗 CP 及团队活动自由演出暂不支持控分。
+- 实际收益有偏差时，请按最新累计 Pt、火数及 AUTO 次数重新规划。详见[容错范围](docs/control-audit.md)与[实机核对清单](docs/acceptance.md)。
 
 ## 源码构建与回归
 
@@ -58,6 +98,17 @@ pwsh -File verify.ps1
 
 `build.ps1` 构建当前用户 NSIS 安装包和便携 ZIP。首次构建可能联网下载 Tauri 的 NSIS 工具。安装版与便携版统一使用 `desktop/icons/icon.ico`，输出到 `release/`。公开前请完成[素材许可核查](docs/windows.md)。`verify.ps1` 在桌面前端构建后执行 Rust、类型检查和 Node 回归。用 `node tools/cli.mjs run examples/library.json examples/power.json --offline` 验证合成档案。可选桌面测试需 Python 的 Playwright 和 psutil，运行 `python -B tools/desktop-qa.py` 或加 `--routes`、`--profiles` 分别验证下载与档案更新。测试使用独立数据目录，可能联网获取公共资源。
 
-## 许可
+## 问题反馈
 
-组合代码使用 [AGPL-3.0-only](LICENSE)。[来源及修改说明](NOTICE.md)保留 HHWX 对应提交、版权与许可。公开分发软件前仍须核实游戏数据与素材的分发条件，提供与二进制相对应的完整源码和构建材料。
+请在 [Issues](https://github.com/TTZW1001/GBP-Team/issues) 提供软件版本、活动编号、演出条件、复现步骤及预期和实际结果。请勿公开个人档案、账号、UID 或登录凭据。
+
+## 致谢
+
+- **源码复用**　[BluewaterAlnilamII / HHWX](https://github.com/BluewaterAlnilamII/hhwx) 提供 Rust 计分、队伍搜索、控分及 TypeScript 数据处理源码。GBP-Team 适配了本地执行、候选生成与容错边界，并在此基础上实现跨曲路线规划。HHWX 也提供公共数据和谱面。
+- **数据与格式**　[Bestdori!](https://bestdori.com/) 提供公共卡表与按需卡图，其档案格式用于互通。兼容编解码采用 HHWX 代码。未打包 Bestdori 网站脚本。
+- **兼容性样本**　[hiaatcnd / MaaBanG](https://github.com/hiaatcnd/MaaBanG) 生成的合成档案用于测试，运行软件无需安装它。
+- **框架与工具**　[Tauri 项目](https://github.com/tauri-apps/tauri)、[Rust 项目](https://github.com/rust-lang/rust)、[Lucide 贡献者](https://github.com/lucide-icons/lucide) 分别提供桌面框架、编译工具链与界面图标。
+
+## 开源许可
+
+项目组合代码使用 [GNU AGPL-3.0-only](LICENSE)。HHWX 原始代码 © 2026 BluewaterAlnilamII。详见[来源及修改记录](NOTICE.md)和[第三方许可与素材说明](docs/distribution.md)。游戏角色、商标、数据及图片等第三方内容不随代码许可授权。

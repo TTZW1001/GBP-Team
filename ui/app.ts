@@ -586,7 +586,7 @@ function resultBox(rec: any) {
     if (v.modelScore == null || s.playMode !== "manual") return "";
     const low = v.greatFloor ?? v.modelScore;
     const range = v.greatFloor == null ? fmt(v.modelScore) : fmt(low) + " – " + fmt(v.modelScore);
-    return `<p>${s.regular ? "通常得分（估算）" : "得分"}${v.greatFloor == null ? "预测" : s.regular ? "换算范围（全连 0～" : "模型保守范围（全连 0～" + rec.request.greatBudget + " GREAT）"} ${range}　距下限 ${fmt(low - v.minScore)}${v.maxScore == null ? "" : "　距上限 " + fmt(v.maxScore - v.modelScore)}</p>`;
+    return `<p>${s.regular ? "通常得分（估算）" : "得分"}${v.greatFloor == null ? "预测" : (s.regular ? "换算范围（全连 0～" : "模型保守范围（全连 0～") + rec.request.greatBudget + " GREAT）"} ${range}　距下限 ${fmt(low - v.minScore)}${v.maxScore == null ? "" : "　距上限 " + fmt(v.maxScore - v.modelScore)}</p>`;
   };
   const stageScore = (s: any) => s.regular
     ? `<p><strong>通常得分目标（估算） ${scoreRange(s.regular)}</strong>　普通综合力 ${fmt(s.regular.power)}</p><p>活动分数 ${scoreRange(s)}　竞演综合力 ${fmt(s.totalPower)}</p>`

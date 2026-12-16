@@ -1,6 +1,6 @@
 """Package an explicit allowlist. Never recurse into an existing portable directory."""
 from pathlib import Path
-import io,tempfile,hashlib,json,struct,subprocess,zipfile
+import os,io,tempfile,hashlib,json,struct,subprocess,zipfile
 root=Path(__file__).resolve().parents[1]
 release=root/'release'
 exe=root/'desktop/target/release/GBP-Team.exe'
@@ -15,11 +15,21 @@ def verify_icon(binary,name):
             raise SystemExit(f'Icon mismatch in {name} (frame {index})')
 
 verify_icon(content['GBP-Team.exe'],'GBP-Team.exe')
+for directory in (root,Path.home(),Path(os.environ.get("CARGO_HOME",Path.home()/".cargo"))):
+    for value in (str(directory),directory.as_posix()):
+        if any(value.encode(codec) in content['GBP-Team.exe'] for codec in ('utf-8','utf-16le')):
+            raise SystemExit('Local path found in executable. Run build.ps1 with path remapping.')
 for path in ['README.md','LICENSE','NOTICE.md','vendor/hhwx/LICENSE','vendor/hhwx/NOTICE.md','vendor/hhwx/NOTICE.zh-CN.md','docs/acceptance.md']:
     content[path]=(root/path).read_bytes()
-for path in ['CHANGELOG.md','docs/windows.md','docs/profile-update.md','docs/research/account-sync.md','docs/manual-check.md','docs/control-audit.md']:
+for path in ['docs/seed-v0.5.0.json','CHANGELOG.md','docs/windows.md','docs/profile-update.md','docs/research/account-sync.md','docs/manual-check.md','docs/control-audit.md']:
     content[path]=(root/path).read_bytes()
-notices=[]
+for asset in ['kokoro.png','team.png','control.png','library.png']:
+    path='docs/assets/'+asset
+    content[path]=(root/path).read_bytes()
+content['docs/distribution.md']=(root/'docs/distribution.md').read_bytes()
+notices=['GBP-Team v'+json.loads((root/'desktop/tauri.conf.json').read_text())['version']+
+         ' — https://github.com/TTZW1001/GBP-Team',
+         'Unmodified Rust dependency sources are available from the versioned crates.io links below. See desktop/Cargo.lock for checksums.']
 for package in ['@noble/hashes','fast-deep-equal','lucide']:
     notices.extend([package,(root/'node_modules'/package/'LICENSE').read_text(encoding='utf8')])
 meta=json.loads(subprocess.check_output(['cargo','metadata','--manifest-path',str(root/'desktop/Cargo.toml'),'--format-version','1','--filter-platform','x86_64-pc-windows-msvc','--locked','--offline']))
@@ -27,7 +37,14 @@ licenses={}
 for p in meta['packages']:
     if not p['source']:continue
     heading='{} {}  {}  {}'.format(p['name'],p['version'],p['license'],p['repository'] or '')
-    notices.append(heading)
+    notices.append(heading+'  https://crates.io/crates/'+p['name']+'/'+p['version'])
+    if p['name']=='alloc-stdlib' or p['name'] in ('webview2-com','webview2-com-sys','webview2-com-macros'):
+        name='alloc-stdlib' if p['name']=='alloc-stdlib' else 'webview2-com'
+        licenses.setdefault((root/'docs/licenses'/(name+'.txt')).read_text(encoding='utf8'),[]).append(p['name'])
+    if p['name']=='selectors':
+        # The selectors source headers refer to MPL 2.0, also shipped by cssparser.
+        css=next(x for x in meta['packages'] if x['name']=='cssparser')
+        licenses.setdefault((Path(css['manifest_path']).parent/'LICENSE').read_text(encoding='utf8'),[]).append('selectors')
     for path in Path(p['manifest_path']).parent.iterdir():
         if path.is_file() and path.name.upper().startswith(('LICENSE','LICENCE','COPYING','NOTICE')):
             licenses.setdefault(path.read_text(encoding='utf8',errors='replace'),[]).append(p['name'])
