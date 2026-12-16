@@ -1,4 +1,5 @@
 export * from "./library";
+export * from "./manual";
 export {
   encodeBestdoriProfile,
   BANDORI_AREA_ITEM_GROUPS,

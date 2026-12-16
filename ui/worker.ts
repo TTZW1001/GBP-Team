@@ -26,6 +26,8 @@ import {
   calculateFixedTeamParameters,
   toBandoriEventSummary,
   importLibrary,
+  blankProfile,
+  editSelection,
   prepare,
   present,
   BANDORI_AREA_ITEM_GROUPS as groups,
@@ -130,7 +132,7 @@ function summary(sync: any, m: any) {
   };
 }
 function view(raw: any) {
-  const { payload } = importLibrary(raw);
+  const { payload } = importLibrary(raw, true);
   return {
     raw,
     cards: getGameProfileCards(payload),
@@ -141,7 +143,8 @@ function view(raw: any) {
   };
 }
 function modify({ raw, patch }: any) {
-  let { payload } = importLibrary(raw);
+  let { payload } = importLibrary(raw, true);
+  if (patch.selection) payload = editSelection(payload, data.cardsById, patch.selection);
   if (patch.card)
     payload = replaceGameProfileCards(
       payload,
@@ -211,7 +214,7 @@ async function dispatch(op: string, p: any) {
         if (!p.current) return { fresh };
         const old = view(p.current);
         const prior = JSON.stringify(
-          exportBestdoriGameProfilePayload(importLibrary(p.current).payload),
+          exportBestdoriGameProfilePayload(importLibrary(p.current, true).payload),
         );
         if (JSON.stringify(raw) === prior) return { unchanged: true };
         const delta = compareGrowth(old, fresh);
@@ -246,14 +249,17 @@ async function dispatch(op: string, p: any) {
           throw Error("无法读取档案，请选择完整的国服 HHWX 或 Bestdori JSON 文件");
         }
       }
+    case "blank":
+      return view(blankProfile(p));
     case "view":
       return view(p);
     case "edit":
       return modify(p);
     case "export": {
       const file: any = exportBestdoriGameProfilePayload(
-        importLibrary(p.raw).payload,
+        importLibrary(p.raw, true).payload,
       );
+      if (p.title) file.name = p.title;
       if (!p.hhwx) delete file.hhwx;
       return JSON.stringify(file);
     }

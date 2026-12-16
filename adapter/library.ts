@@ -12,7 +12,7 @@ export type Library = {
   source: string;
   payload: ReturnType<typeof importBestdoriGameProfilePayload>;
 };
-export function importLibrary(value: unknown): Library {
+export function importLibrary(value: unknown, allowEmpty = false): Library {
   const file = value as BestdoriProfile & {
     hhwx?: HhwxBestdoriProfileExtension;
   };
@@ -45,7 +45,7 @@ export function importLibrary(value: unknown): Library {
   });
   if (checked.areaItems.some((i) => i.level > 65535))
     throw Error("Area level out of range");
-  if (!checked.cards.length) throw Error("Empty library");
+  if (!allowEmpty && !checked.cards.length) throw Error("Empty library");
   const payload = importBestdoriGameProfilePayload(file);
   return { version: 1, source: hhwx ? "hhwx" : "bestdori", payload };
 }

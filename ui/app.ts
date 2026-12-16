@@ -296,7 +296,7 @@ function render(reset = false) {
     main.innerHTML = `<p>${esc(errorText || "正在校验本地数据…")}</p>`;
     return;
   }
-  main.innerHTML = `<div class="wrap"><header class="top"><h1>${pages[page]}</h1>${page < 2 ? `<div class="flex">${profiles.length ? `<label class="profile">${icon(UserRound)}${select("profile", active?.id, Object.fromEntries(profiles.map((p) => [p.id, p.title])))}</label>` : ""}${page === 1 ? btn("paste", "粘贴档案", undefined, "", 'title="HHWX 导出后按 Ctrl+V"') + btn("import", "导入档案", FileUp, "primary") : ""}</div>` : ""}</header>${[calculator, library, game, historyPage, settings][page]()}</div>`;
+  main.innerHTML = `<div class="wrap"><header class="top"><h1>${pages[page]}</h1>${page < 2 ? `<div class="flex">${profiles.length ? `<label class="profile">${icon(UserRound)}${select("profile", active?.id, Object.fromEntries(profiles.map((p) => [p.id, p.title])))}</label>` : ""}${page === 1 ? btn("blank", "新建档案", Plus) + btn("paste", "粘贴档案", undefined, "", 'title="HHWX 导出后按 Ctrl+V"') + btn("import", "导入档案", FileUp, "primary") : ""}</div>` : ""}</header>${[calculator, library, game, historyPage, settings][page]()}</div>`;
   main.scrollTop = y;
   observe();
 }
@@ -455,7 +455,7 @@ function calculator() {
  <footer><span class="muted">${esc(working || label || (view ? `可选 ${view.cards.filter((c) => !c.isExcluded).length} 张卡牌` : "未选择档案"))}</span>${working ? btn("cancel", cancelled ? "取消中…" : "取消计算", Square, "", cancelled ? "disabled" : "") : active ? `<button class="primary" ${unsupported || need || busy ? "disabled" : ""}>${icon(Play, 15)}开始计算</button>` : btn("import", "导入档案", FileUp, "primary")}</footer></form>
  ${errorText ? `<p role="alert">${esc(errorText)}</p>` : ""}
  <section class="results"><header><h2>${control ? "控分路线" : "配队结果"}</h2>${last ? `<small>${esc(time(last.when))}</small>` : ""}</header>
- ${last ? resultBox(last) : `<div class="empty">${working ? esc(working) : active ? "设置条件后开始计算" : "导入 HHWX 或 Bestdori 档案后开始计算"}</div>`}</section>`;
+ ${last ? resultBox(last) : `<div class="empty">${working ? esc(working) : active ? "设置条件后开始计算" : "请先在个人卡库新建或导入档案"}</div>`}</section>`;
 }
 function makeRequest() {
   const { control, pt, vs, power, live, medley, type } = scope();
@@ -612,14 +612,36 @@ function resultBox(rec: any) {
  ${growing ? "<p>主队含未满级卡牌。升级后请更新卡牌等级，按实际累计 Pt 重新规划。</p>" : ""}
  ${r.reason && !["timed_out", "cancelled"].includes(r.reason) ? `<p>${esc(({ partial_cache: "仅覆盖已有缓存", bounded_search: "搜索未穷尽", memory_exhausted: "内存预算已用完" } as Bag)[r.reason] || r.reason)}</p>` : ""}</article>`;
 }
+let managing: "add" | "grow" | null = null;
+const selectedCards = new Set<number>();
+function resetSelection(mode: typeof managing = null) {
+  managing = mode;
+  selectedCards.clear();
+  filters = {};
+  shown = 60;
+}
+function cardActions() {
+  if (!managing)
+    return `<div class="line card-actions">${btn("manage:add", "添加卡牌", Plus)}
+      ${view.cards.length ? btn("manage:grow", "批量养成", Pencil) : ""}</div>`;
+  const add = managing === "add";
+  return `<div class="line card-actions">
+    <strong>${add ? "添加卡牌" : "批量养成"}</strong>
+    <span class="muted">已选 ${selectedCards.size} 张</span>
+    ${btn("selectPage", "选中本页", null, "plain")}
+    ${btn("clearCards", "清空选择", null, "plain", selectedCards.size ? "" : "disabled")}
+    ${btn("manage:cancel", "取消")}
+    ${btn("applyCards", add ? "添加所选" : "设置养成", null, "primary", selectedCards.size ? "" : "disabled")}
+  </div>`;
+}
 function library() {
-  const hint = `<p class="import-hint">推荐从 HHWX 导出完整国服档案（JSON）。用「导入档案」新建，或选中已有 HHWX 档案后用「粘贴档案」核对差异并更新。</p>`;
+  const hint = `<p class="import-hint">可新建档案手动录入。文件导入推荐 HHWX 完整国服 JSON，导入会新建档案。更新已有 HHWX 档案请用「粘贴档案」。</p>`;
   if (!view) return `${hint}<div class="empty">${icon(Layers, 32)}暂无个人档案</div>`;
   return `${hint}<div class="line spread"><span>${view.cards.length} 张卡牌　<small>${esc(active.source)}${active.refreshed ? " · " + esc(time(active.refreshed)) : ""}</small></span><div class="flex">${active.previous ? btn("undoProfile", "撤销更新", RotateCcw) : ""}${btn("rename", "重命名", Pencil)}${btn("export", "导出", ArrowUpFromLine)}${btn("remove", "删除", Trash2)}</div></div>
  <div class="tabs">${["卡牌", "区域道具", "角色养成"].map((v, i) => btn("tab:" + i, v, null, i === tab ? "selected" : "")).join("")}</div>
  ${
    tab === 0
-     ? `<div class="filters">${input("search", filters.search, "search", 'placeholder="卡名 / 角色 / ID" aria-label="筛选卡牌"')}${select("character", filters.character, { "*": "全部角色", ...Object.fromEntries(Object.entries<any>(d.characters).map(([id, c]) => ["c" + id, c.name])) })}${select("band", filters.band, { "*": "全部乐队", ...Object.fromEntries(Object.entries(bands).map(([id, b]) => ["b" + id, b])) })}${select("attr", filters.attr, { "*": "属性", ...attrs })}${select("rarity", filters.rarity, { "*": "星级", ...Object.fromEntries([5, 4, 3, 2, 1].map((n) => ["s" + n, n + " 星"])) })}${select("status", filters.status, { "*": "养成状态", trained: "已特训", raw: "未特训", max: "技能满级", excluded: "已排除" })}</div><div id="list">${cardList()}</div>`
+     ? `<div id="card-actions">${cardActions()}</div><div class="filters">${input("search", filters.search, "search", 'placeholder="卡名 / 角色 / ID" aria-label="筛选卡牌"')}${select("character", filters.character, { "*": "全部角色", ...Object.fromEntries(Object.entries<any>(d.characters).map(([id, c]) => ["c" + id, c.name])) })}${select("band", filters.band, { "*": "全部乐队", ...Object.fromEntries(Object.entries(bands).map(([id, b]) => ["b" + id, b])) })}${select("attr", filters.attr, { "*": "属性", ...attrs })}${select("rarity", filters.rarity, { "*": "星级", ...Object.fromEntries([5, 4, 3, 2, 1].map((n) => ["s" + n, n + " 星"])) })}${managing === "add" ? "<small>仅显示未持有</small>" : select("status", filters.status, { "*": "养成状态", trained: "已特训", raw: "未特训", max: "技能满级", excluded: "已排除" })}</div><div id="list">${cardList()}</div>`
      : tab === 1
        ? d.groups
            .map(
@@ -647,7 +669,12 @@ function cardList() {
   const f = filters,
     match = (key, value) => !f[key] || f[key] === "*" || f[key] === value;
   const term = (f.search || "").trim().toLowerCase().replace(/^#/, "");
-  const rows = view.cards
+  const owned = new Set(view.cards.map(c => c.cardId));
+  const source: any[] = managing === "add"
+    ? Object.keys(d.cards).map(Number).filter(id => !owned.has(id)).map(cardId => ({ cardId }))
+    : view.cards;
+  if (!source.length) return `<div class="empty">${managing === "add" ? "已持有全部国服卡牌" : "尚未添加卡牌"}</div>`;
+  const rows = source
     .filter((c) => {
       const m = d.cards[c.cardId] || {};
       return (
@@ -673,6 +700,11 @@ function cardList() {
     .slice(shown - 60, shown)
     .map((c) => {
       const m = d.cards[c.cardId] || {};
+      if (managing) {
+        const picked = selectedCards.has(c.cardId);
+        return `<button type="button" data-act="mark:${c.cardId}" aria-pressed="${picked}" title="#${c.cardId} ${esc(m.name)}">${thumb(c)}
+          <span><strong>${esc(char(c.cardId))}</strong><small>${esc(m.name)}</small><small>${m.rarity}★ · ${esc(attrs[m.attr])} · #${c.cardId}</small></span></button>`;
+      }
       return `<button type="button" data-act="card:${c.cardId}" title="#${c.cardId} ${esc(m.name)}">${thumb(c)}<span><strong>${esc(char(c.cardId))}</strong><small>${m.rarity || "?"}★ · ${esc(attrs[m.attr])}</small><small>Lv.${c.level} · 技能 ${c.skillLevel}</small>${c.isExcluded ? "<small>已排除</small>" : ""}</span></button>`;
     })
     .join(
@@ -684,7 +716,7 @@ function cardDialog(c: any, edit = false) {
   if (!m) throw Error("国服数据中没有这张卡牌");
   dialog(
     char(c.cardId) + "　#" + c.cardId,
-    `<div class="art">${thumb(c, true)}</div><h3>${esc(m.name)}　${m.rarity}★ · ${esc(attrs[m.attr])}</h3><p>${esc(m.skill)}　技能 Lv.${c.skillLevel}</p>${edit ? `<div class="grid">${num("level", "等级", c.level, 1, m.max + m.extra)}${num("skillLevel", "技能等级", c.skillLevel, 1, 5)}${num("masterRank", "星光等级", c.masterRank, 0, 4)}${num("episodeCount", "剧情", c.episodeCount, 0, m.episodes)}${m.extra ? check("isTrained", "已特训", c.isTrained) + check("hasTrainedArt", "特训卡面", c.hasTrainedArt) : ""}${check("isExcluded", "排除主队", c.isExcluded)}</div>` : `<p>等级 ${c.level}　星光等级 ${c.masterRank}　剧情 ${c.episodeCount}</p>`}`,
+    `<div class="art">${thumb(c, true)}</div><h3>${esc(m.name)}　${m.rarity}★ · ${esc(attrs[m.attr])}</h3><p>${esc(m.skill)}　技能 Lv.${c.skillLevel}</p>${edit ? `<div class="grid">${num("level", "等级", c.level, 1, m.max + m.extra)}${num("skillLevel", "技能等级", c.skillLevel, 1, 5)}${num("masterRank", "星光等级", c.masterRank, 0, 4)}${num("episodeCount", "剧情", c.episodeCount, 0, m.episodes)}${m.extra ? check("isTrained", "已特训", c.isTrained) + check("hasTrainedArt", "特训卡面", c.hasTrainedArt) : ""}${check("isExcluded", "排除主队", c.isExcluded)}</div>${btn("removeCard:" + c.cardId, "移除卡牌", Trash2, "plain remove-card")}` : `<p>等级 ${c.level}　星光等级 ${c.masterRank}　剧情 ${c.episodeCount}</p>`}`,
     edit ? "card:" + c.cardId : undefined,
   );
 }
@@ -789,9 +821,8 @@ async function selectProfile(id: string, v?: any) {
   view = p ? v || (await work("view", p.raw)) : null;
   active = p;
   localStorage.setItem("active", p?.id || "");
-  filters = {};
+  resetSelection();
   tab = 0;
-  shown = 60;
   last = null;
   errorText = "";
 }
@@ -826,6 +857,8 @@ async function doImport(file: File) {
 }
 async function run() {
   if (working || busy || !active) return;
+  if (new Set(view.cards.filter(c => !c.isExcluded).map(c => d.cards[c.cardId]?.character).filter(Boolean)).size < 5)
+    throw Error("请先在个人卡库添加至少 5 名不同角色，并确认未排除主队");
   if (scope().unsupported) throw Error("未支持此活动或场次");
   const req = makeRequest(),
     query = structuredClone(q);
@@ -996,7 +1029,13 @@ async function submit(key: string) {
           : el.value,
     ]),
   );
-  if (op === "savePaste") {
+  if (op === "blank") {
+    const title = f.title.trim();
+    if (!title || profiles.some(p => p.title === title)) throw Error("请填写未使用的档案名");
+    const v = await work("blank", title);
+    await persist({ id: crypto.randomUUID(), title, source: "手动", raw: v.raw }, v);
+    notify("已新建档案");
+  } else if (op === "savePaste") {
     const draft = pasteDraft;
     if (!draft || draft.target !== active?.id)
       throw Error("当前档案已切换，请重新粘贴");
@@ -1056,10 +1095,17 @@ async function submit(key: string) {
     const content = await work("export", {
       raw: view.raw,
       hhwx: f.format === "hhwx",
+      title: active.source === "手动" ? active.title : undefined,
     });
     if (await invoke("save_export", { content })) notify("档案已导出");
   } else {
-    if (op === "card") {
+    if (op === "selection") {
+      if (!managing || !selectedCards.size) throw Error("请重新选择卡牌");
+      if (managing === "grow" && !Object.values(f).some(Boolean)) throw Error("请选择养成项目");
+      patch.selection = { action: managing, ids: [...selectedCards], ...f };
+    } else if (op === "drop") {
+      patch.selection = { action: "drop", ids: [+id] };
+    } else if (op === "card") {
       const master = d.cards[id];
       if (!f.isTrained && f.level > master.max)
         throw Error("未特训等级上限为 " + master.max);
@@ -1087,7 +1133,10 @@ async function submit(key: string) {
     }
     const v = await work("edit", { raw: view.raw, patch });
     await persist({ ...active, raw: v.raw }, v);
-    notify("已保存");
+    if (op === "selection") {
+      notify((managing === "add" ? "已添加 " : "已设置 ") + selectedCards.size + " 张卡牌");
+      resetSelection();
+    } else notify(op === "drop" ? "已移除卡牌" : "已保存");
   }
   $("dialog").close();
 }
@@ -1116,6 +1165,7 @@ async function click(key: string) {
   }
   if (op === "page") {
     if (!d) return;
+    if (managing) resetSelection();
     page = +id;
     if (page === 2) void stats().catch(notify);
     record = null;
@@ -1223,6 +1273,7 @@ async function click(key: string) {
     return;
   }
   if (op === "tab") {
+    if (managing) resetSelection();
     tab = +id;
     render();
     return;
@@ -1259,6 +1310,45 @@ async function click(key: string) {
       errorText = "";
       $("dialog").close();
       break;
+    case "blank":
+      dialog("新建档案", field("档案名称", input("title", "", "text", 'maxlength="48" required placeholder="输入名称"')), "blank", "新建");
+      $('#modal [name="title"]').focus();
+      return;
+    case "manage":
+      resetSelection(id === "add" || id === "grow" ? id : null);
+      render(true);
+      return;
+    case "mark":
+    case "selectPage":
+    case "clearCards": {
+      if (!managing) return;
+      const cards = $$('.cards [data-act^="mark:"]');
+      if (op === "mark") {
+        if (selectedCards.has(+id)) selectedCards.delete(+id);
+        else selectedCards.add(+id);
+      } else if (op === "clearCards") selectedCards.clear();
+      else for (const card of cards) selectedCards.add(+card.dataset.act.split(":")[1]);
+      for (const card of cards)
+        card.setAttribute("aria-pressed", String(selectedCards.has(+card.dataset.act.split(":")[1])));
+      $("#card-actions").innerHTML = cardActions();
+      return;
+    }
+    case "applyCards": {
+      const add = managing === "add";
+      dialog((add ? "添加 " : "设置 ") + selectedCards.size + " 张卡牌",
+        `<p>${add ? "默认等级和技能为 1，未特训、无星光、未解锁剧情。" : "仅提高勾选项目，其他养成保持不变。"}</p>
+        <div class="growth">${check("train", "特训（仅可特训卡牌，至少达到特训前满级）", false)}
+        ${check("maxLevel", "升至当前特训状态的最高等级", false)}
+        ${check("maxSkill", "技能等级 5", false)}
+        ${check("maxRank", "星光等级 4", false)}
+        ${check("stories", "解锁全部剧情", false)}</div>`,
+        "selection", add ? "确认添加" : "确认设置");
+      return;
+    }
+    case "removeCard":
+      dialog("移除卡牌", `<p>从「${esc(active.title)}」移除 ${esc(char(+id))} · ${esc(d.cards[id].name)} #${id}？该卡的养成和获得时间将一并移除。</p>`,
+        "drop:" + id, "移除");
+      return;
     case "paste":
       dialog(
         "粘贴 HHWX 档案",

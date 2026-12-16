@@ -828,3 +828,15 @@ dialog:has(#help-tabs) { width: min(660px, 94vw); }
 #help-rules [aria-pressed=true] { background: var(--hover); font-weight: 600; }
 #help-detail p { margin: 0 0 8px; }
 #help-detail .equation { color: var(--ink); font-weight: 600; }
+
+.top .flex, .card-actions { flex-wrap: wrap; }
+#card-actions { position: sticky; top: 0; z-index: 2; background: var(--bg); }
+.line.card-actions { gap: 8px; padding: 6px 0; margin: 0 0 8px; }
+.card-actions .plain { padding-inline: 5px; }
+.cards button[aria-pressed=true] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.cards button[aria-pressed=true] .thumb::after {
+  content: "✓"; position: absolute; inset: 0; display: grid; place-items: center;
+  background: #0008; color: white; font-size: 24px;
+}
+.growth { display: grid; gap: 10px; }
+dialog .remove-card { color: var(--warning); margin-top: 12px; }
