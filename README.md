@@ -29,12 +29,12 @@
 
 ## 下载安装
 
-**[GitHub Releases 下载页](https://github.com/TTZW1001/GBP-Team/releases)** · v0.5.0 尚未公开发布。发布后请从同一版本下载所需文件和 `SHA256SUMS.txt`。
+**[v0.5.0 正式版](https://github.com/TTZW1001/GBP-Team/releases/tag/v0.5.0)** · [SHA256SUMS.txt](https://github.com/TTZW1001/GBP-Team/releases/download/v0.5.0/SHA256SUMS.txt)
 
 | Windows x64 | 使用方式 |
 | --- | --- |
-| `GBP-Team-v0.5.0-win64-setup.exe` | 运行安装向导，可自选目录，仅为当前用户安装 |
-| `GBP-Team-v0.5.0-win64-portable.zip` | 完整解压到可写目录，打开 `GBP-Team.exe` |
+| [GBP-Team-v0.5.0-win64-setup.exe](https://github.com/TTZW1001/GBP-Team/releases/download/v0.5.0/GBP-Team-v0.5.0-win64-setup.exe) | 运行安装向导，可自选目录，仅为当前用户安装 |
+| [GBP-Team-v0.5.0-win64-portable.zip](https://github.com/TTZW1001/GBP-Team/releases/download/v0.5.0/GBP-Team-v0.5.0-win64-portable.zip) | 完整解压到可写目录，打开 `GBP-Team.exe` |
 
 需要 WebView2，无需安装 Node.js 或 Rust。可用 PowerShell 的 `Get-FileHash 文件名 -Algorithm SHA256` 核对摘要。
 
@@ -99,7 +99,7 @@ pwsh -File verify.ps1
 
 准备脚本从 HHWX 下载国服公共表和三张测试谱面。`-Tests` 额外获取 Bestdori 公开卡表和固定版本的 HHWX WASM 对照，按上游 Git 对象校验。构建桌面版无需游戏数据。旧工作区如有 desktop/web/seed.json，请先移出该目录。下载结果及生成的快照仅存在 `data/`，重复使用时验证摘要。若上游变更，先在新的工作副本核对版本及测试基线。仓库不包含运行缓存、工具链或构建产物。
 
-`build.ps1` 构建当前用户 NSIS 安装包和便携 ZIP。首次构建可能联网下载 Tauri 的 NSIS 工具。安装版与便携版统一使用 `desktop/icons/icon.ico`，输出到 `release/`。公开前请完成[素材许可核查](docs/windows.md)。`verify.ps1` 在桌面前端构建后执行 Rust、类型检查和 Node 回归。用 `node tools/cli.mjs run examples/library.json examples/power.json --offline` 验证合成档案。可选桌面测试需 Python 的 Playwright 和 psutil，运行 `python -B tools/desktop-qa.py` 或加 `--routes`、`--profiles` 分别验证下载与档案更新。测试使用独立数据目录，可能联网获取公共资源。
+`build.ps1` 构建当前用户 NSIS 安装包和便携 ZIP。首次构建可能联网下载 Tauri 的 NSIS 工具。安装版与便携版统一使用 `desktop/icons/icon.ico`，输出到 `release/`。素材授权范围见[分发说明](docs/distribution.md)。`verify.ps1` 在桌面前端构建后执行 Rust、类型检查和 Node 回归。用 `node tools/cli.mjs run examples/library.json examples/power.json --offline` 验证合成档案。可选桌面测试需 Python 的 Playwright 和 psutil，运行 `python -B tools/desktop-qa.py` 或加 `--routes`、`--profiles` 分别验证下载与档案更新。测试使用独立数据目录，可能联网获取公共资源。
 
 ## 问题反馈
 
