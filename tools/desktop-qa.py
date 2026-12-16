@@ -40,7 +40,7 @@ def launch(t,again=False):
             name('find').fill(str(id))
             act('take:'+str(id))
         try:
-            p.wait_for_selector('#calc',timeout=10000)
+            p.wait_for_selector('#calc',timeout=60000)
             if '--profiles' in sys.argv:
                 from profiles_qa import exercise
                 exercise(p,act,name,event,capture,proc,again,real,root)

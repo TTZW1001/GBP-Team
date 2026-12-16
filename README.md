@@ -57,6 +57,8 @@
 
 ## 快速开始
 
+首次使用需联网获取国服公共数据，谱面按需下载。升级后会沿用已下载的缓存。旧版随程序提供的三张 EXPERT 谱面若未单独缓存，请在离线前联网补齐。
+
 1. **个人卡库**　新建档案，添加至少五名不同角色的卡牌。按实际情况设置等级、特训、技能、星光、剧情、区域道具和角色养成。新档案不预设加成。
 2. **已有档案**　也可导入国服 JSON。文件导入会新建档案。粘贴 HHWX 完整档案可先核对差异再更新。无法核对来源、缺卡或养成下降时仅可另建。详见[档案更新](docs/profile-update.md)。
 3. **游戏数据**　更新国服数据，补齐所需谱面。离线模式只使用本地资源，缺图仍可计算。
@@ -88,13 +90,14 @@ cargo fetch --locked
 cargo fetch --locked --manifest-path desktop/Cargo.toml
 cargo fetch --locked --manifest-path vendor/hhwx/Cargo.toml
 npm run build
+pwsh -File build.ps1
+# 以下仅回归测试需要
 pwsh -File tools/prepare.ps1 -Tests
 node tools/seed.mjs
-pwsh -File build.ps1
 pwsh -File verify.ps1
 ~~~
 
-准备脚本从 HHWX 下载国服公共表和三张测试谱面。`-Tests` 额外获取 Bestdori 公开卡表和固定版本的 HHWX WASM 对照，按上游 Git 对象校验。只构建时可省略此开关和最后一步。下载结果及生成的快照仅存在 `data/`，重复使用时验证摘要。若上游变更，先在新的工作副本核对版本及测试基线。仓库不包含运行缓存、工具链或构建产物。
+准备脚本从 HHWX 下载国服公共表和三张测试谱面。`-Tests` 额外获取 Bestdori 公开卡表和固定版本的 HHWX WASM 对照，按上游 Git 对象校验。构建桌面版无需游戏数据。旧工作区如有 desktop/web/seed.json，请先移出该目录。下载结果及生成的快照仅存在 `data/`，重复使用时验证摘要。若上游变更，先在新的工作副本核对版本及测试基线。仓库不包含运行缓存、工具链或构建产物。
 
 `build.ps1` 构建当前用户 NSIS 安装包和便携 ZIP。首次构建可能联网下载 Tauri 的 NSIS 工具。安装版与便携版统一使用 `desktop/icons/icon.ico`，输出到 `release/`。公开前请完成[素材许可核查](docs/windows.md)。`verify.ps1` 在桌面前端构建后执行 Rust、类型检查和 Node 回归。用 `node tools/cli.mjs run examples/library.json examples/power.json --offline` 验证合成档案。可选桌面测试需 Python 的 Playwright 和 psutil，运行 `python -B tools/desktop-qa.py` 或加 `--routes`、`--profiles` 分别验证下载与档案更新。测试使用独立数据目录，可能联网获取公共资源。
 

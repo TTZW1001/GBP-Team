@@ -24,7 +24,7 @@ GBP-Team P2 延续上述 AGPL-3.0-only 许可。新增上游 medley-foundation/e
 
 GBP-Team 0.3 延续 AGPL-3.0-only。新增 desktop 的 Windows Tauri 宿主、ui 的 TypeScript 界面和 Worker、构建与验收脚本。P3 通过本地存储接口和受限网络命令复用 P2 更新器与档案、计分模块，未修改上游算法。界面控件图标为 Lucide，浏览器摘要和深比较使用 @noble/hashes、fast-deep-equal。Rust 依赖见 desktop/Cargo.lock。Release 随附 THIRD-PARTY.txt、HHWX 的许可和原始声明。
 
-发布包不含个人档案、私人截图和用户缓存。构建用种子来自 HHWX 国服公共快照，图片运行时按需访问 Bestdori。当前仅作本机交付，对外发布前应核实数据再分发条件并提供对应完整源码与构建材料。
+发布包不含个人档案、私人截图和用户缓存。v0.5.0 发行包不内嵌公共表或谱面。国服数据与谱面运行时从 HHWX 获取，图片按需访问 Bestdori。当前仅作本机交付，对外发布前应核实数据再分发条件并提供对应完整源码与构建材料。
 
 ## P4 修改记录 · 2026-12-14
 

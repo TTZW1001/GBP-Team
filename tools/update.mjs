@@ -157,6 +157,7 @@ export async function update({
   seed = "data/public",
   charts = [],
   offline = false,
+  localFirst = false,
   force = false,
   fetcher = fetch,
   mastersOnly = false,
@@ -171,7 +172,7 @@ export async function update({
   };
   if (offline && !previous.data)
     throw Error("No valid offline snapshot " + previous.issues.join(", "));
-  if (offline) return { ...cached, state: "offline" };
+  if (offline || (localFirst && previous.data)) return { ...cached, state: "offline" };
   const old = previous.manifest;
   const keys = [
     ...new Set([

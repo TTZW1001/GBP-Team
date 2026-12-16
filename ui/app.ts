@@ -293,7 +293,7 @@ function render(reset = false) {
   let main = $("main"),
     y = reset ? 0 : main.scrollTop;
   if (!d) {
-    main.innerHTML = `<p>${esc(errorText || "正在校验本地数据…")}</p>`;
+    main.innerHTML = `<div class="wrap"><p>${esc(errorText || (prefs.offline ? "正在校验本地数据…" : "正在读取本地数据，首次使用需联网下载国服数据…"))}</p>${errorText ? btn("retryData", prefs.offline ? "关闭离线模式并重试" : "重试", RefreshCw, "primary") : ""}</div>`;
     return;
   }
   main.innerHTML = `<div class="wrap"><header class="top"><h1>${pages[page]}</h1>${page < 2 ? `<div class="flex">${profiles.length ? `<label class="profile">${icon(UserRound)}${select("profile", active?.id, Object.fromEntries(profiles.map((p) => [p.id, p.title])))}</label>` : ""}${page === 1 ? btn("blank", "新建档案", Plus) + btn("paste", "粘贴档案", undefined, "", 'title="HHWX 导出后按 Ctrl+V"') + btn("import", "导入档案", FileUp, "primary") : ""}</div>` : ""}</header>${[calculator, library, game, historyPage, settings][page]()}</div>`;
@@ -748,7 +748,7 @@ function game() {
  ]
    .map(([k, v]) => metric(v, fmt(Object.keys(d[k]).length)))
    .join("")}</div>
- ${row("当前版本", `<span title="数据校验值 ${esc(d.version)}">${esc(d.cn)}</span>`) + row("更新状态", esc(syncing ? "正在检查" : prefs.offline ? "离线模式" : lastSync || "已校验本地缓存")) + row("上次检查", d.checked ? time(d.checked) : "随附快照") + row("区域差异", d.audited ? d.conflicts + " 张 · 采用国服数据" : "未取得对照数据")}
+ ${row("当前版本", `<span title="数据校验值 ${esc(d.version)}">${esc(d.cn)}</span>`) + row("更新状态", esc(syncing ? "正在检查" : prefs.offline ? "离线模式" : lastSync || "已校验本地缓存")) + row("上次检查", d.checked ? time(d.checked) : "暂无记录") + row("区域差异", d.audited ? d.conflicts + " 张 · 采用国服数据" : "未取得对照数据")}
  ${d.issues.length ? `<details><summary>更新详情</summary><p>${esc(d.issues.join(" "))}</p></details>` : ""}</article>
  ${resourceBox()}`;
 }
@@ -786,7 +786,7 @@ function historyPage() {
     : `<div class="empty">${icon(History, 30)}暂无计算记录</div>`;
 }
 
-async function sync(force = false, charts: string[] = [], offline = false) {
+async function sync(force = false, charts: string[] = [], localFirst = false) {
   if (syncing) return;
   syncing = true;
   if (d) {
@@ -795,7 +795,8 @@ async function sync(force = false, charts: string[] = [], offline = false) {
   }
   try {
     d = await work("sync", {
-      offline: offline || prefs.offline,
+      offline: prefs.offline,
+      localFirst,
       force,
       charts,
     });
@@ -1155,6 +1156,14 @@ async function change(task: () => Promise<any>) {
 }
 async function click(key: string) {
   const [op, id, index] = key.split(":");
+  if (op === "retryData" && !d) {
+    if (prefs.offline) {
+      prefs.offline = false;
+      remember();
+    }
+    window.location.reload();
+    return;
+  }
   if (op === "lockItems" && last && !working) {
     q.controlArea = last.result.segments[+id].areaItemIds.join(",");
     remember();
@@ -1592,10 +1601,12 @@ async function init() {
     batch.task.error === ""
   )
     notify("有暂停的下载，可在游戏数据中继续");
-  if (prefs.auto && !prefs.offline) await sync();
+  if (prefs.auto && !prefs.offline && d.state === "offline") await sync();
 }
 init().catch((e) => {
-  errorText = message(e);
+  errorText = /No valid offline snapshot/.test(String(e))
+    ? "没有可用的国服数据，请联网下载。"
+    : message(e);
   notify(e);
   render();
 });

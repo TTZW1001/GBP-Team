@@ -21,9 +21,9 @@ export class ChartCache {
     private fetcher: any,
     private stage: (batch: any) => Promise<void>,
   ) {}
-  async init(data: any, seed: any) {
+  async init(data: any) {
     this.rows = chartsOf(data.songsById);
-    this.seed = { ...seed, ...data.charts };
+    this.seed = data.charts;
     this.local = new Set(await store(this.db, "charts", (s) => s.getAllKeys()));
     return this.keys();
   }

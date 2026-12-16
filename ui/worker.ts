@@ -3,12 +3,10 @@ import { buildAreaConfigurations } from "@/lib/bandori/medley-foundation/search-
 import { decodeMedleyProfile } from "../adapter";
 import { skillChord } from "./catalogue.mjs";
 import { ChartCache } from "./charts";
-import { load } from "../tools/snapshot.mjs";
 
 let skippedChords = 0;
 let charts: ChartCache,
-  interrupted = false,
-  embedded: any;
+  interrupted = false;
 async function stage(batch: any) {
   const rid = ++seq;
   const reply = await new Promise<any>((resolve) => {
@@ -169,20 +167,25 @@ async function dispatch(op: string, p: any) {
       if (!db) {
         db = await openDB();
         await mount(db);
-        embedded = load("seed").charts;
         charts = new ChartCache(db, fetcher, stage);
       }
       const sync = await update({
         dir: "live",
-        seed: "seed",
         fetcher,
         mastersOnly: true,
         ...p,
       });
-      if (sync.state === "checked") await commit(db);
-      const m = manifest(sync.contentVersion ? sync.version : "");
+      if (sync.state === "checked") {
+        try {
+          await commit(db);
+        } catch (error) {
+          await mount(db);
+          throw error;
+        }
+      }
+      const m = manifest(sync.version);
       data = sync.data;
-      await charts.init(data, embedded);
+      await charts.init(data);
       version = sync.contentVersion || sync.version;
       return summary(sync, m);
     }

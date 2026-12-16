@@ -21,7 +21,7 @@ for directory in (root,Path.home(),Path(os.environ.get("CARGO_HOME",Path.home()/
             raise SystemExit('Local path found in executable. Run build.ps1 with path remapping.')
 for path in ['README.md','LICENSE','NOTICE.md','vendor/hhwx/LICENSE','vendor/hhwx/NOTICE.md','vendor/hhwx/NOTICE.zh-CN.md','docs/acceptance.md']:
     content[path]=(root/path).read_bytes()
-for path in ['docs/seed-v0.5.0.json','CHANGELOG.md','docs/windows.md','docs/profile-update.md','docs/research/account-sync.md','docs/manual-check.md','docs/control-audit.md']:
+for path in ['CHANGELOG.md','docs/windows.md','docs/profile-update.md','docs/research/account-sync.md','docs/manual-check.md','docs/control-audit.md']:
     content[path]=(root/path).read_bytes()
 for asset in ['kokoro.png','team.png','control.png','library.png']:
     path='docs/assets/'+asset

@@ -1,14 +1,12 @@
 import { build } from "esbuild";
-import { mkdirSync, copyFileSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, copyFileSync, readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 const dir = "desktop/web/";
 mkdirSync(dir, { recursive: true });
 for (const f of ["index.html", "style.css"]) copyFileSync("ui/" + f, dir + f);
-const seed = readFileSync("data/medley/manifest.json", "utf8");
-const files = { "manifest.json": seed };
-for (const hash of Object.values(JSON.parse(seed).files))
-  files[hash + ".json"] = readFileSync("data/medley/" + hash + ".json", "utf8");
-writeFileSync(dir + "seed.json", JSON.stringify(files));
+const assets = ["index.html", "style.css", "app.js", "worker.js"];
+if (readdirSync(dir).some(name => !assets.includes(name)))
+  throw Error("Move legacy seed.json or other extra files out of desktop/web before building.");
 await build({
   entryPoints: ["ui/app.ts", "ui/worker.ts"],
   bundle: true,

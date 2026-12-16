@@ -13,12 +13,13 @@ function fixture(t, cold = false) {
   const dir = mkdtempSync(join(tmpdir(), "gbp-update-"));
   t.after(() => rmSync(dir, { recursive: true }));
   let calls = 0;
-  const run = (change, force = true, mastersOnly = false) =>
+  const run = (change, force = true, mastersOnly = false, localFirst = false) =>
     update({
       dir,
       force,
       mastersOnly,
-      ...(cold ? { seed: join(dir, "empty"), charts: ["1/expert"] } : {}),
+      localFirst,
+      ...(cold ? { seed: join(dir, "empty"), charts: mastersOnly ? [] : ["1/expert"] } : {}),
       fetcher: async (url, { headers }) => {
         calls++;
         if (mastersOnly) assert.ok(!url.includes("/charts/"));
@@ -34,6 +35,17 @@ function fixture(t, cold = false) {
     });
   return { run, dir, calls: () => calls };
 }
+test("desktop starts without a seed, then reuses durable masters without fetching charts", async (t) => {
+  const f = fixture(t, true);
+  const first = await f.run(null, false, true, true);
+  assert.equal(first.state, "checked");
+  assert.deepEqual(Object.keys(first.data.charts), []);
+  const count = f.calls();
+  const second = await f.run(null, true, true, true);
+  assert.equal(second.state, "offline");
+  assert.equal(second.version, first.version);
+  assert.equal(f.calls(), count);
+});
 test("conditional update, fresh cache, explicit CN overrides, one-table delta", async (t) => {
   const f = fixture(t);
   const a = await f.run();

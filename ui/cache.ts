@@ -31,9 +31,7 @@ export function renameSync(k: string, d: string) {
 }
 export async function mount(db: IDBDatabase) {
   files.clear();
-  const seed = await (await fetch("seed.json")).json();
-  for (const [name, text] of Object.entries(seed))
-    files.set("seed/" + name, text as string);
+  changed.clear();
   await new Promise<void>((ok, no) => {
     const tx = db.transaction("public");
     const c = tx.objectStore("public").openCursor();
@@ -49,9 +47,7 @@ export async function mount(db: IDBDatabase) {
   });
 }
 export function manifest(id: string) {
-  return JSON.parse(
-    readFileSync(id ? "live/" + id + ".json" : "seed/manifest.json"),
-  );
+  return JSON.parse(readFileSync("live/" + id + ".json"));
 }
 export function commit(db: IDBDatabase) {
   const keep = new Set<string>();
